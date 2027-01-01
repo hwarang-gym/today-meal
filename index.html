@@ -109,6 +109,26 @@ svg{display:block}
 .macro.over .mv{color:var(--over)}
 .macro.over .mg{color:var(--over)}
 
+/* ---------- calorie calculator ---------- */
+.calc h3{margin:0 0 12px;font-size:15px;font-weight:800;letter-spacing:-.02em}
+.calc-row{display:flex;align-items:center;gap:10px;margin-bottom:11px}
+.calc-row>span{font-size:12px;font-weight:700;color:var(--muted);flex:none;width:34px}
+.cseg{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--fill);border-radius:13px;padding:3px}
+.cseg button{height:40px;border-radius:10px;font-size:14px;font-weight:800;color:var(--muted)}
+.cseg button.on{background:#fff;color:var(--green-d);box-shadow:0 1px 3px rgba(22,45,32,.16)}
+.calc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.calc-fld{display:flex;flex-direction:column;gap:4px;min-width:0}
+.calc-fld>span{font-size:11.5px;font-weight:700;color:var(--muted)}
+.cin{display:flex;align-items:center;background:var(--fill);border:1.5px solid transparent;border-radius:12px;padding:0 9px;height:44px}
+.cin:focus-within{border-color:var(--green);background:#fff;box-shadow:0 0 0 3px rgba(46,125,91,.1)}
+.cin input{flex:1;border:0;background:transparent;font-size:16px;font-weight:800;min-width:0;width:100%;font-variant-numeric:tabular-nums;padding:0}
+.cin input::placeholder{color:#b3bdb6;font-weight:600}
+.cin em{font-style:normal;font-size:11.5px;font-weight:700;color:var(--muted);margin-left:3px;flex:none}
+.calc-out{margin-top:13px;padding-top:12px;border-top:1px solid var(--line2);text-align:center}
+.calc-out .clab{font-size:12.5px;font-weight:700;color:var(--muted)}
+.calc-out .sum-kcal{justify-content:center}
+.calc-guide{font-size:12.5px;font-weight:600;color:var(--muted);line-height:1.55;padding:6px 0 2px;word-break:keep-all}
+
 /* ---------- weight ---------- */
 .weight{padding:15px 18px 14px}
 .weight .whead{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;gap:8px}
@@ -175,7 +195,7 @@ svg{display:block}
 /* ---------- bottom tab bar ---------- */
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;justify-content:center;pointer-events:none}
 .tabbar-in{pointer-events:auto;width:100%;max-width:480px;display:grid;grid-template-columns:repeat(3,1fr);background:rgba(255,255,255,.95);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--line);padding:7px 12px calc(8px + env(safe-area-inset-bottom))}
-.tab{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:800;color:#93a097;padding:2px 0 1px;letter-spacing:-.01em}
+.tab{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:800;color:#93a097;padding:2px 0 1px;letter-spacing:-.01em;white-space:nowrap}
 .tico{width:48px;height:29px;border-radius:999px;display:grid;place-items:center;transition:background .2s}
 .tico svg{width:23px;height:23px}
 .tab.on{color:var(--green-d)}
@@ -602,11 +622,11 @@ body.gate-open .app,body.gate-open .tabbar{display:none}
     <div class="tabbar-in">
       <button class="tab on" data-tab="today">
         <span class="tico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12h17"/><path d="M5.2 12a6.8 6.8 0 0 0 13.6 0"/><path d="M9.2 8.2c-.7-.9.5-1.5 0-2.7"/><path d="M14.8 8.2c-.7-.9.5-1.5 0-2.7"/></svg></span>
-        오늘
+        오늘 식단
       </button>
       <button class="tab" data-tab="weekly">
         <span class="tico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16"/><path d="M7 20v-5"/><path d="M12 20V9"/><path d="M17 20V4"/></svg></span>
-        주간
+        통계
       </button>
       <button class="tab" data-tab="calendar">
         <span class="tico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17"/><path d="M8 3v4"/><path d="M16 3v4"/></svg></span>
@@ -1377,6 +1397,88 @@ function entryHtml(e, ro){
     '</div>' + photo + '</div>' + foot +
   '</article>';
 }
+/* ============================================================
+   권장 칼로리 계산기 (만 20세 이상 · 활동계수 PA=1.0 고정)
+   보건복지부 「2020 한국인 영양소 섭취기준」 에너지 필요추정량
+   - 남: 662 - 9.53×나이 + 1.0×(15.91×몸무게kg + 539.6×키m)
+   - 여: 354 - 6.91×나이 + 1.0×(9.36×몸무게kg + 726×키m)
+    값은 기기 설정처럼 별도 localStorage 키에 저장해 기존 데이터와 섞지 않는다.
+   ============================================================ */
+const CALC_KEY = 'meal_calc_v1';
+const CALC_BLANK = { gender: '', age: '', height: '', weight: '' };
+function loadCalc(){
+  const out = Object.assign({}, CALC_BLANK);
+  try {
+    const o = JSON.parse(localStorage.getItem(CALC_KEY) || 'null');
+    if(o && typeof o === 'object'){
+      out.gender = (o.gender === 'male' || o.gender === 'female') ? o.gender : '';
+      ['age', 'height', 'weight'].forEach(function(k){
+        if(o[k] != null && (typeof o[k] === 'string' || typeof o[k] === 'number')) out[k] = String(o[k]).slice(0, 8);
+      });
+    }
+  } catch(err){}
+  return out;
+}
+let calc = loadCalc();
+function saveCalc(){
+  try { localStorage.setItem(CALC_KEY, JSON.stringify(calc)); } catch(err){}
+}
+function calcResult(){
+  const g = calc.gender;
+  if(g !== 'male' && g !== 'female') return { ok: false, reason: 'empty' };
+  const a = String(calc.age).trim(), h = String(calc.height).trim(), w = String(calc.weight).trim();
+  if(a === '' || h === '' || w === '') return { ok: false, reason: 'empty' };
+  const age = Number(a), cm = Number(h), kg = Number(w);
+  if(!isFinite(age) || !isFinite(cm) || !isFinite(kg)) return { ok: false, reason: 'range' };
+  if(age < 20 || age > 120 || cm < 100 || cm > 250 || kg < 20 || kg > 300) return { ok: false, reason: 'range' };
+  const m = cm / 100;
+  const need = g === 'male'
+    ? 662 - 9.53 * age + 1.0 * (15.91 * kg + 539.6 * m)
+    : 354 - 6.91 * age + 1.0 * (9.36 * kg + 726 * m);
+  return { ok: true, kcal: Math.round(need) };
+}
+function calcOutHtml(){
+  const r = calcResult();
+  if(r.ok) return '<div class="clab">나의 권장 칼로리</div><div class="sum-kcal"><b>' + fmt(r.kcal) + '</b><span>kcal</span></div>';
+  const msg = r.reason === 'range'
+    ? '만 나이 20~120세, 키 100~250cm, 몸무게 20~300kg 사이로 넣어 주세요'
+    : '성별, 나이, 키, 몸무게를 모두 넣으면 권장 칼로리가 나와요';
+  return '<div class="clab">나의 권장 칼로리</div><div class="calc-guide">' + msg + '</div>';
+}
+function calcCardHtml(){
+  const c = calc;
+  const gbtn = (v, label) => '<button type="button" data-calc-gender="' + v + '" class="' + (c.gender === v ? 'on' : '') + '" aria-pressed="' + (c.gender === v ? 'true' : 'false') + '">' + label + '</button>';
+  return '<section class="card calc" id="calcCard">' +
+    '<h3>나의 적정 권장 칼로리 계산기</h3>' +
+    '<div class="calc-row"><span>성별</span><div class="cseg" role="group" aria-label="성별">' + gbtn('male', '남') + gbtn('female', '여') + '</div></div>' +
+    '<div class="calc-grid">' +
+      '<label class="calc-fld"><span>만 나이</span><div class="cin"><input id="calcAge" type="number" inputmode="numeric" min="20" max="120" step="1" placeholder="45" value="' + esc(c.age) + '" aria-label="만 나이"><em>세</em></div></label>' +
+      '<label class="calc-fld"><span>키</span><div class="cin"><input id="calcHeight" type="number" inputmode="decimal" min="100" max="250" step="0.1" placeholder="170" value="' + esc(c.height) + '" aria-label="키"><em>cm</em></div></label>' +
+      '<label class="calc-fld"><span>몸무게</span><div class="cin"><input id="calcWeight" type="number" inputmode="decimal" min="20" max="300" step="0.1" placeholder="70" value="' + esc(c.weight) + '" aria-label="몸무게"><em>kg</em></div></label>' +
+    '</div>' +
+    '<div class="calc-out" id="calcOut">' + calcOutHtml() + '</div>' +
+  '</section>';
+}
+function refreshCalcOut(){
+  const out = $('#calcOut'); if(out) out.innerHTML = calcOutHtml();
+}
+function onCalcGender(e){
+  const b = e.target.closest('[data-calc-gender]'); if(!b || !b.closest('#calcCard')) return;
+  calc.gender = b.dataset.calcGender; saveCalc();
+  $$('#calcCard [data-calc-gender]').forEach(function(x){
+    const on = x.dataset.calcGender === calc.gender;
+    x.classList.toggle('on', on); x.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+  refreshCalcOut();
+}
+function onCalcInput(e){
+  const id = e.target && e.target.id;
+  if(id === 'calcAge') calc.age = e.target.value;
+  else if(id === 'calcHeight') calc.height = e.target.value;
+  else if(id === 'calcWeight') calc.weight = e.target.value;
+  else return;
+  saveCalc(); refreshCalcOut();
+}
 function viewToday(){
   const d = ui.date, g = state.settings, t = dayTotals(d);
   const isToday = d === todayStr();
@@ -1410,6 +1512,7 @@ function viewToday(){
       '<button class="navbtn" data-nav="today-next" aria-label="다음 날">' + IC.right + '</button>' +
       '<button class="pill' + (isToday ? ' quiet' : '') + '" data-nav="today-go">오늘</button>' +
     '</div>' +
+    calcCardHtml() +
     '<section class="card summary">' +
       '<div class="sum-top"><div><div class="eyebrow">' + (isToday ? '오늘 먹은 칼로리' : '먹은 칼로리') + '</div>' +
         '<div class="sum-kcal"><b>' + fmt(t.kcal) + '</b><span>kcal</span></div></div>' +
@@ -2631,6 +2734,8 @@ function init(){
   }));
 
   $('#view').addEventListener('click', onViewClick);
+  $('#view').addEventListener('click', onCalcGender);
+  $('#view').addEventListener('input', onCalcInput);
   $('#view').addEventListener('keydown', e => {
     if(e.target.id === 'weightInput' && e.key === 'Enter'){ e.preventDefault(); saveWeight(); }
   });
