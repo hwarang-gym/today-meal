@@ -1,0 +1,27 @@
+{
+  "id": "./",
+  "name": "오늘식단",
+  "short_name": "오늘식단",
+  "description": "먹은 메뉴를 기록하면 칼로리와 탄·단·지를 계산해 주는 식사 다이어리",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f6f7f5",
+  "theme_color": "#2e7d5b",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
