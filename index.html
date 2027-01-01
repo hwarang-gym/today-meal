@@ -128,6 +128,36 @@ svg{display:block}
 .calc-out .clab{font-size:12.5px;font-weight:700;color:var(--muted)}
 .calc-out .sum-kcal{justify-content:center}
 .calc-guide{font-size:12.5px;font-weight:600;color:var(--muted);line-height:1.55;padding:6px 0 2px;word-break:keep-all}
+.bmi{margin-top:13px;padding-top:13px;border-top:1px solid var(--line2)}
+.bmi-top{display:flex;align-items:center;justify-content:center;gap:7px}
+.bmi-lab{font-size:12.5px;font-weight:700;color:var(--muted);letter-spacing:.01em}
+.bmi-num{font-size:23px;font-weight:800;letter-spacing:-.03em;line-height:1.1;font-variant-numeric:tabular-nums}
+.bmi-cat{font-size:12px;font-weight:800;padding:4px 9px;border-radius:999px;line-height:1.2;white-space:nowrap}
+.bmi-cat.low{background:#e8f3fb;color:#256c9c}
+.bmi-cat.normal{background:var(--green-soft);color:var(--green-d)}
+.bmi-cat.over{background:#fdf3e2;color:#9a6a12}
+.bmi-cat.obese{background:var(--over-soft);color:#b43232}
+.bmi-gauge{margin:10px 2px 0}
+.bmi-track{position:relative;display:flex;height:10px}
+.bmi-track i{flex:1 1 0;height:100%}
+.bmi-track i.low{background:#8ec3e6;border-radius:999px 0 0 999px}
+.bmi-track i.normal{background:#4aa47d}
+.bmi-track i.over{background:#e9b04a}
+.bmi-track i.obese{background:#e06666;border-radius:0 999px 999px 0}
+.bmi-mk{position:absolute;top:50%;width:15px;height:15px;border-radius:50%;background:#fff;border:3px solid #fff;transform:translate(-50%,-50%);box-shadow:0 1px 4px rgba(22,45,32,.3);z-index:2;transition:left .25s ease}
+.bmi-mk.low{border-color:#3f8cb8}
+.bmi-mk.normal{border-color:#2e7d5b}
+.bmi-mk.over{border-color:#c98a1e}
+.bmi-mk.obese{border-color:#cc4b4b}
+.bmi-ticks{position:relative;height:14px;margin-top:4px}
+.bmi-ticks span{position:absolute;top:0;transform:translateX(-50%);font-size:10px;font-weight:600;color:var(--faint);font-variant-numeric:tabular-nums;line-height:1.2}
+.bmi-cats{display:grid;grid-template-columns:repeat(4,1fr);margin-top:1px;font-size:10.5px;font-weight:600;color:var(--faint);letter-spacing:-.02em}
+.bmi-cats span{text-align:center;white-space:nowrap}
+.bmi-cats span.on{font-weight:800}
+.bmi-cats span.on.low{color:#256c9c}
+.bmi-cats span.on.normal{color:var(--green-d)}
+.bmi-cats span.on.over{color:#9a6a12}
+.bmi-cats span.on.obese{color:#b43232}
 
 /* ---------- weight ---------- */
 .weight{padding:15px 18px 14px}
@@ -1435,11 +1465,43 @@ function calcResult(){
   const need = g === 'male'
     ? 662 - 9.53 * age + 1.0 * (15.91 * kg + 539.6 * m)
     : 354 - 6.91 * age + 1.0 * (9.36 * kg + 726 * m);
-  return { ok: true, kcal: Math.round(need) };
+  return { ok: true, kcal: Math.round(need), cm: cm, kg: kg };
+}
+/* BMI — 대한비만학회 한국인 성인 기준(남녀 동일):
+   저체중 18.5 미만 · 정상 18.5~22.9 · 과체중 23~24.9 · 비만 25 이상 */
+const BMI_CATS = [
+  { key: 'low', name: '저체중', lo: 15, hi: 18.5 },
+  { key: 'normal', name: '정상', lo: 18.5, hi: 23 },
+  { key: 'over', name: '과체중', lo: 23, hi: 25 },
+  { key: 'obese', name: '비만', lo: 25, hi: 35 }
+];
+function bmiInfo(cm, kg){
+  const m = cm / 100;
+  const bmi = Math.round(kg / (m * m) * 10) / 10;
+  const idx = bmi < 18.5 ? 0 : bmi < 23 ? 1 : bmi < 25 ? 2 : 3;
+  const cat = BMI_CATS[idx];
+  const frac = Math.min(1, Math.max(0, (bmi - cat.lo) / (cat.hi - cat.lo)));
+  const pos = Math.min(98.5, Math.max(1.5, idx * 25 + frac * 25));
+  return { bmi: bmi, idx: idx, cat: cat, pos: pos };
+}
+function bmiOutHtml(cm, kg){
+  const info = bmiInfo(cm, kg), cat = info.cat, txt = info.bmi.toFixed(1);
+  const cats = BMI_CATS.map(function(c, i){
+    return '<span class="' + (i === info.idx ? 'on ' : '') + c.key + '">' + c.name + '</span>';
+  }).join('');
+  return '<div class="bmi">' +
+    '<div class="bmi-top"><span class="bmi-lab">BMI</span><b class="bmi-num">' + txt + '</b><span class="bmi-cat ' + cat.key + '">' + cat.name + '</span></div>' +
+    '<div class="bmi-gauge" role="img" aria-label="BMI ' + txt + ', ' + cat.name + ' 구간">' +
+      '<div class="bmi-track" aria-hidden="true"><i class="low"></i><i class="normal"></i><i class="over"></i><i class="obese"></i>' +
+        '<span class="bmi-mk ' + cat.key + '" style="left:' + info.pos.toFixed(1) + '%"></span></div>' +
+      '<div class="bmi-ticks" aria-hidden="true"><span style="left:25%">18.5</span><span style="left:50%">23</span><span style="left:75%">25</span></div>' +
+    '</div>' +
+    '<div class="bmi-cats" aria-hidden="true">' + cats + '</div>' +
+  '</div>';
 }
 function calcOutHtml(){
   const r = calcResult();
-  if(r.ok) return '<div class="clab">나의 권장 칼로리</div><div class="sum-kcal"><b>' + fmt(r.kcal) + '</b><span>kcal</span></div>';
+  if(r.ok) return '<div class="clab">나의 권장 칼로리</div><div class="sum-kcal"><b>' + fmt(r.kcal) + '</b><span>kcal</span></div>' + bmiOutHtml(r.cm, r.kg);
   const msg = r.reason === 'range'
     ? '만 나이 20~120세, 키 100~250cm, 몸무게 20~300kg 사이로 넣어 주세요'
     : '성별, 나이, 키, 몸무게를 모두 넣으면 권장 칼로리가 나와요';
@@ -1452,7 +1514,7 @@ function calcCardHtml(){
     '<h3>나의 적정 권장 칼로리 계산기</h3>' +
     '<div class="calc-row"><span>성별</span><div class="cseg" role="group" aria-label="성별">' + gbtn('male', '남') + gbtn('female', '여') + '</div></div>' +
     '<div class="calc-grid">' +
-      '<label class="calc-fld"><span>만 나이</span><div class="cin"><input id="calcAge" type="number" inputmode="numeric" min="20" max="120" step="1" placeholder="45" value="' + esc(c.age) + '" aria-label="만 나이"><em>세</em></div></label>' +
+      '<label class="calc-fld"><span>만 나이</span><div class="cin"><input id="calcAge" type="number" inputmode="numeric" min="20" max="120" step="1" placeholder="35" value="' + esc(c.age) + '" aria-label="만 나이"><em>세</em></div></label>' +
       '<label class="calc-fld"><span>키</span><div class="cin"><input id="calcHeight" type="number" inputmode="decimal" min="100" max="250" step="0.1" placeholder="170" value="' + esc(c.height) + '" aria-label="키"><em>cm</em></div></label>' +
       '<label class="calc-fld"><span>몸무게</span><div class="cin"><input id="calcWeight" type="number" inputmode="decimal" min="20" max="300" step="0.1" placeholder="70" value="' + esc(c.weight) + '" aria-label="몸무게"><em>kg</em></div></label>' +
     '</div>' +
