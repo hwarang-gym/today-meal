@@ -4,7 +4,7 @@
  * - 페이지 이동(index.html)은 네트워크 우선(배포 직후 옛 화면이 남지 않게), 오프라인일 때만 캐시.
  * - AI 분석 주소 등 다른 출처(외부) 요청은 건드리지 않고 그대로 지나가게 둔다.
  */
-const CACHE = 'meal-shell-v6';
+const CACHE = 'meal-shell-v7';
 const SHELL = [
   './',
   './index.html',
@@ -12,7 +12,10 @@ const SHELL = [
   './favicon-32.png',
   './apple-touch-icon.png',
   './icon-192.png',
-  './icon-512.png'
+  './icon-512.png',
+  './health/1-diet-guide.jpg',
+  './health/2-calorie-table.jpg',
+  './health/3-blood-pressure.jpg'
 ];
 
 self.addEventListener('install', (event) => {
