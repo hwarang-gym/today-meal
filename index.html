@@ -1124,7 +1124,7 @@ function updateSyncBadge(){
 }
 try { window.mealSync = sync; } catch(err){} // 어댑터 상태 점검용 (load/save/subscribe) 
 
-const DEF_SET = { goalKcal: 2000, goalCarb: 250, goalProtein: 120, goalFat: 60, aiUrl: '' };
+const DEF_SET = { goalKcal: 2000, goalCarb: 250, goalProtein: 120, goalFat: 60, aiUrl: 'https://today-meal.godginami.workers.dev/' };
 
 function blankState(){ return { version: 1, settings: Object.assign({}, DEF_SET), meals: {}, weights: {} }; }
 function normItem(it){
@@ -1156,7 +1156,7 @@ function normalize(o){
   b.settings.goalCarb = clampNum(s.goalCarb, 0, 2000, DEF_SET.goalCarb);
   b.settings.goalProtein = clampNum(s.goalProtein, 0, 2000, DEF_SET.goalProtein);
   b.settings.goalFat = clampNum(s.goalFat, 0, 2000, DEF_SET.goalFat);
-  b.settings.aiUrl = typeof s.aiUrl === 'string' ? s.aiUrl.trim().slice(0, 300) : '';
+  b.settings.aiUrl = (typeof s.aiUrl === 'string' && s.aiUrl.trim()) ? s.aiUrl.trim().slice(0, 300) : DEF_SET.aiUrl;
   if(o.meals && typeof o.meals === 'object'){
     for(const d of Object.keys(o.meals)){
       if(!/^\d{4}-\d{2}-\d{2}$/.test(d) || !Array.isArray(o.meals[d])) continue;
