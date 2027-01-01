@@ -1629,21 +1629,6 @@ function viewToday(){
   const rawPct = gk > 0 ? Math.round(t.kcal / gk * 100) : 0;
   const remTxt = over > 0 ? fmt(over) + ' kcal 초과' : fmt(-over) + ' kcal 남음';
 
-  const w = state.weights[d];
-  const prev = prevWeight(d);
-  let dchip = '';
-  if(typeof w === 'number' && prev){
-    const diff = Math.round((w - prev.v) * 10) / 10;
-    if(Math.abs(diff) < 0.05) dchip = '<span class="dchip same">변화 없음</span>';
-    else if(diff < 0) dchip = '<span class="dchip">▼ ' + Math.abs(diff).toFixed(1) + ' kg</span>';
-    else dchip = '<span class="dchip up">▲ ' + diff.toFixed(1) + ' kg</span>';
-  }
-  let wsub;
-  if(typeof w === 'number' && prev) wsub = '직전 기록 ' + prev.v.toFixed(1) + ' kg · ' + mmdd(prev.date) + ' 대비';
-  else if(typeof w === 'number') wsub = '첫 몸무게 기록이에요';
-  else if(prev) wsub = '직전 기록 ' + prev.v.toFixed(1) + ' kg · ' + mmdd(prev.date);
-  else wsub = '몸무게를 적으면 변화를 그래프로 보여 드려요';
-
   const list = sortEntries(state.meals[d]);
   const timeline = list.length ? list.map(e => entryHtml(e)).join('') :
     '<div class="empty"><div class="eic">' + IC.bowl + '</div><p>아직 기록한 식사가 없어요</p><span>식사 촬영이나 직접 입력으로<br>' + (isToday ? '오늘' : '이 날') + ' 먹은 메뉴를 남겨 보세요</span></div>';
@@ -1662,12 +1647,6 @@ function viewToday(){
       '<div class="bar' + (over > 0 ? ' over' : '') + '"><i style="width:' + pct.toFixed(1) + '%"></i></div>' +
       '<div class="sum-goal"><span>목표 ' + fmt(gk) + ' kcal</span><span>' + rawPct + '%</span></div>' +
       '<div class="macros">' + (function(){ const gm = goalMacrosOf(d); return macroCell('탄수화물', 'c', t.carb, gm.carb) + macroCell('단백질', 'p', t.protein, gm.protein) + macroCell('지방', 'f', t.fat, gm.fat); })() + '</div>' +
-    '</section>' +
-    '<section class="card weight">' +
-      '<div class="whead"><h3>' + (isToday ? '오늘 몸무게' : dotDate(d).slice(5) + ' 몸무게') + '</h3>' + dchip + '</div>' +
-      '<div class="wline"><div class="winput"><input id="weightInput" type="number" inputmode="decimal" step="0.1" min="20" max="300" placeholder="74.2" value="' + (typeof w === 'number' ? w.toFixed(1) : '') + '" aria-label="몸무게"><span>kg</span></div>' +
-        '<button class="btn-dark" data-act="weight-save">저장</button></div>' +
-      '<div class="wsub" id="weightSub">' + wsub + '</div>' +
     '</section>' +
     '<div class="actions">' +
       '<button class="btn btn-primary btn-lg" data-act="camera">' + IC.camera + '식사 촬영</button>' +
@@ -2927,9 +2906,6 @@ function init(){
   $('#view').addEventListener('click', onViewClick);
   $('#view').addEventListener('click', onCalcGender);
   $('#view').addEventListener('input', onCalcInput);
-  $('#view').addEventListener('keydown', e => {
-    if(e.target.id === 'weightInput' && e.key === 'Enter'){ e.preventDefault(); saveWeight(); }
-  });
 
   $('#btnSettings').addEventListener('click', openSettings);
   backdropEl.addEventListener('click', closeSheet);
