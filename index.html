@@ -1091,7 +1091,14 @@ function writeLocalData(code, data){
      subscribe(code, cb) → 원격 변경 구독, 해지 함수 반환
    Firebase 설정(FIREBASE_CONFIG 또는 window.MEAL_FIREBASE_CONFIG)이 없으면
    localAdapter만 쓰고 Firebase SDK를 전혀 불러오지 않는다 (콘솔 오류·가짜 동기화 0건). */
-const FIREBASE_CONFIG = null; // Firebase 콘솔 > 프로젝트 설정 > 웹 앱 설정 JSON을 그대로 넣으면 실시간 동기화가 켜져요.
+const FIREBASE_CONFIG = {
+  apiKey: 'AIzaSyAlCqSfVu74ElD3MlxqzqoRSkythckQ9DM',
+  authDomain: 'today-meal-11671.firebaseapp.com',
+  projectId: 'today-meal-11671',
+  storageBucket: 'today-meal-11671.firebasestorage.app',
+  messagingSenderId: '954104467927',
+  appId: '1:954104467927:web:97a0dc4aa56f7d785abb92'
+}; // 오늘식단 Firebase 프로젝트 (2027-01-02) — 익명 로그인 + Firestore 동기화
 function firebaseConfigOrNull(){
   try {
     const w = window.MEAL_FIREBASE_CONFIG;
@@ -1119,11 +1126,18 @@ function makeFirebaseAdapter(cfg){
     if(ready) return ready;
     ready = Promise.all([
       import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js'),
-      import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js')
+      import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js'),
+      import('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js')
     ]).then(function(mods){
       const app = mods[0].initializeApp(cfg);
-      sdk = { app: app, fs: mods[1], db: mods[1].getFirestore(app) };
-      return sdk;
+      const auth = mods[2].getAuth(app);
+      // 화면의 6자리 코드 로그인은 그대로 두고, Firestore 접근용으로만 익명 로그인한다
+      const authReady = auth.currentUser ? Promise.resolve(auth.currentUser)
+        : mods[2].signInAnonymously(auth).then(function(c){ return c.user; });
+      return authReady.then(function(){
+        sdk = { app: app, fs: mods[1], db: mods[1].getFirestore(app), auth: auth };
+        return sdk;
+      });
     });
     return ready;
   }
