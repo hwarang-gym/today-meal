@@ -1530,6 +1530,10 @@ function calcResult(){
 }
 /* 목표 칼로리: 계산기 권장값(없으면 설정값). 지난 날은 그날 잠긴 값(dayBase)을 쓴다 */
 function goalKcalNow(){ const c = calcResult(); return c.ok ? c.kcal : state.settings.goalKcal; }
+function goalMacrosFrom(kcal){
+  return { carb: Math.round(kcal * 0.60 / 4), protein: Math.round(kcal * 0.20 / 4), fat: Math.round(kcal * 0.20 / 9) };
+}
+function goalMacrosOf(ds){ return goalMacrosFrom(goalKcalOf(ds)); }
 function goalKcalOf(ds){
   const cur = goalKcalNow();
   if(ds === todayStr()) return cur;
@@ -1657,7 +1661,7 @@ function viewToday(){
         '<span class="rem' + (over > 0 ? ' over' : '') + '">' + remTxt + '</span></div>' +
       '<div class="bar' + (over > 0 ? ' over' : '') + '"><i style="width:' + pct.toFixed(1) + '%"></i></div>' +
       '<div class="sum-goal"><span>목표 ' + fmt(gk) + ' kcal</span><span>' + rawPct + '%</span></div>' +
-      '<div class="macros">' + macroCell('탄수화물', 'c', t.carb, g.goalCarb) + macroCell('단백질', 'p', t.protein, g.goalProtein) + macroCell('지방', 'f', t.fat, g.goalFat) + '</div>' +
+      '<div class="macros">' + (function(){ const gm = goalMacrosOf(d); return macroCell('탄수화물', 'c', t.carb, gm.carb) + macroCell('단백질', 'p', t.protein, gm.protein) + macroCell('지방', 'f', t.fat, gm.fat); })() + '</div>' +
     '</section>' +
     '<section class="card weight">' +
       '<div class="whead"><h3>' + (isToday ? '오늘 몸무게' : dotDate(d).slice(5) + ' 몸무게') + '</h3>' + dchip + '</div>' +
@@ -1867,7 +1871,11 @@ function viewWeekly(){
   const thisWs = weekStart(today), thisWe = addDays(thisWs, 6);
   const atThisWeek = start === thisWs && end === thisWe;
   const chev = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
-  const goalC = g.goalCarb * recDays, goalP = g.goalProtein * recDays, goalF = g.goalFat * recDays;
+  let goalC = 0, goalP = 0, goalF = 0;
+  allDays.forEach(d => {
+    if(!sortEntries(state.meals[d]).length) return;
+    const gm = goalMacrosOf(d); goalC += gm.carb; goalP += gm.protein; goalF += gm.fat;
+  });
   const barW = (v, goal) => goal > 0 ? Math.min(100, v / goal * 100).toFixed(1) : '0';
 
   return '<div class="datenav">' +
