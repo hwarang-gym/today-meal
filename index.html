@@ -46,6 +46,10 @@ window.addEventListener('appinstalled', function(){
   --fat:#dc2626;
   --over:#d64545;
   --over-soft:#fdeeee;
+  --bmi-low:#1a5a96;
+  --bmi-low-bg:#dbeafb;
+  --bmi-low-track:#3a7ec2;
+  --bmi-low-mk:#1f5f9e;
   --r:20px;
   --shadow:0 1px 2px rgba(22,45,32,.04), 0 8px 24px -10px rgba(22,45,32,.12);
   --font:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Noto Sans CJK KR","Malgun Gothic","Liberation Sans","Segoe UI",Arial,sans-serif;
@@ -116,14 +120,18 @@ svg{display:block}
 .cseg{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--fill);border-radius:13px;padding:3px}
 .cseg button{height:40px;border-radius:10px;font-size:14px;font-weight:800;color:var(--muted)}
 .cseg button.on{background:#fff;color:var(--green-d);box-shadow:0 1px 3px rgba(22,45,32,.16)}
-.calc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.calc-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) 56px;gap:6px;align-items:end}
 .calc-fld{display:flex;flex-direction:column;gap:4px;min-width:0}
 .calc-fld>span{font-size:11.5px;font-weight:700;color:var(--muted)}
-.cin{display:flex;align-items:center;background:var(--fill);border:1.5px solid transparent;border-radius:12px;padding:0 9px;height:44px}
+.calc-apply{align-self:end;width:56px;height:44px;padding:0 4px;border-radius:12px;background:var(--green-soft);color:var(--green-d);font-size:11px;font-weight:800;line-height:1.22;letter-spacing:-.04em;white-space:nowrap;text-align:center}
+.calc-apply:active{transform:scale(.97);background:#d9eae0}
+.calc-apply.done{background:var(--green);color:#fff}
+.calc-note{margin:10px 0 0;text-align:center;font-size:11.5px;font-weight:700;line-height:1.45;color:#c93a3a;word-break:keep-all}
+.cin{display:flex;align-items:center;background:var(--fill);border:1.5px solid transparent;border-radius:12px;padding:0 6px;height:44px}
 .cin:focus-within{border-color:var(--green);background:#fff;box-shadow:0 0 0 3px rgba(46,125,91,.1)}
 .cin input{flex:1;border:0;background:transparent;font-size:16px;font-weight:800;min-width:0;width:100%;font-variant-numeric:tabular-nums;padding:0}
 .cin input::placeholder{color:#b3bdb6;font-weight:600}
-.cin em{font-style:normal;font-size:11.5px;font-weight:700;color:var(--muted);margin-left:3px;flex:none}
+.cin em{font-style:normal;font-size:11px;font-weight:700;color:var(--muted);margin-left:2px;flex:none}
 .calc-out{margin-top:13px;padding-top:12px;border-top:1px solid var(--line2);text-align:center}
 .calc-out .clab{font-size:12.5px;font-weight:700;color:var(--muted)}
 .calc-out .sum-kcal{justify-content:center}
@@ -132,20 +140,24 @@ svg{display:block}
 .bmi-top{display:flex;align-items:center;justify-content:center;gap:7px}
 .bmi-lab{font-size:12.5px;font-weight:700;color:var(--muted);letter-spacing:.01em}
 .bmi-num{font-size:23px;font-weight:800;letter-spacing:-.03em;line-height:1.1;font-variant-numeric:tabular-nums}
+.bmi-num.low{color:var(--bmi-low)}
+.bmi-num.normal{color:var(--green-d)}
+.bmi-num.over{color:#9a6a12}
+.bmi-num.obese{color:#b43232}
 .bmi-cat{font-size:12px;font-weight:800;padding:4px 9px;border-radius:999px;line-height:1.2;white-space:nowrap}
-.bmi-cat.low{background:#e8f3fb;color:#256c9c}
+.bmi-cat.low{background:var(--bmi-low-bg);color:var(--bmi-low)}
 .bmi-cat.normal{background:var(--green-soft);color:var(--green-d)}
 .bmi-cat.over{background:#fdf3e2;color:#9a6a12}
 .bmi-cat.obese{background:var(--over-soft);color:#b43232}
 .bmi-gauge{margin:10px 2px 0}
 .bmi-track{position:relative;display:flex;height:10px}
 .bmi-track i{flex:1 1 0;height:100%}
-.bmi-track i.low{background:#8ec3e6;border-radius:999px 0 0 999px}
+.bmi-track i.low{background:var(--bmi-low-track);border-radius:999px 0 0 999px}
 .bmi-track i.normal{background:#4aa47d}
 .bmi-track i.over{background:#e9b04a}
 .bmi-track i.obese{background:#e06666;border-radius:0 999px 999px 0}
 .bmi-mk{position:absolute;top:50%;width:15px;height:15px;border-radius:50%;background:#fff;border:3px solid #fff;transform:translate(-50%,-50%);box-shadow:0 1px 4px rgba(22,45,32,.3);z-index:2;transition:left .25s ease}
-.bmi-mk.low{border-color:#3f8cb8}
+.bmi-mk.low{border-color:var(--bmi-low-mk)}
 .bmi-mk.normal{border-color:#2e7d5b}
 .bmi-mk.over{border-color:#c98a1e}
 .bmi-mk.obese{border-color:#cc4b4b}
@@ -154,7 +166,7 @@ svg{display:block}
 .bmi-cats{display:grid;grid-template-columns:repeat(4,1fr);margin-top:1px;font-size:10.5px;font-weight:600;color:var(--faint);letter-spacing:-.02em}
 .bmi-cats span{text-align:center;white-space:nowrap}
 .bmi-cats span.on{font-weight:800}
-.bmi-cats span.on.low{color:#256c9c}
+.bmi-cats span.on.low{color:var(--bmi-low)}
 .bmi-cats span.on.normal{color:var(--green-d)}
 .bmi-cats span.on.over{color:#9a6a12}
 .bmi-cats span.on.obese{color:#b43232}
@@ -446,6 +458,18 @@ svg{display:block}
 .cstat b.up{color:var(--over)}
 .chart-wrap{padding:0 0 2px}
 .chart-wrap svg{width:100%;height:auto;display:block;overflow:visible}
+.wl-bmi{font-weight:800;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.wl-bmi.low{fill:var(--bmi-low)}
+.wl-bmi.normal{fill:var(--green-d)}
+.wl-bmi.over{fill:#9a6a12}
+.wl-bmi.obese{fill:#b43232}
+.cpick{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:9px;padding:8px 10px;background:var(--fill);border-radius:12px;font-size:12.5px;font-weight:700;color:var(--ink2);font-variant-numeric:tabular-nums;line-height:1.3}
+.cpick.hint{display:block;text-align:center;font-size:11px;font-weight:600;color:var(--muted);background:transparent;padding:4px 0 0;margin-top:2px}
+.cpick .cpk-d{color:var(--muted);font-weight:700;white-space:nowrap}
+.cpick .cpk-d b{color:var(--ink);font-weight:800}
+.cpick .cpk-w{font-weight:800;color:var(--ink);white-space:nowrap}
+.cpick .bmi-cat{flex:none}
+.chart-wrap svg{-webkit-tap-highlight-color:transparent}
 .chart-empty{text-align:center;padding:22px 12px 18px}
 .chart-empty .ce-ic{width:46px;height:46px;border-radius:50%;background:var(--fill);color:var(--faint);display:grid;place-items:center;margin:0 auto 8px}
 .chart-empty .ce-ic svg{width:22px;height:22px}
@@ -1274,6 +1298,7 @@ const ui = {
   calY: now0.getFullYear(),
   calM: now0.getMonth(),
   chart: 'week',
+  chartSel: '',
   memo: null,
   camera: null,
   searchQ: ''
@@ -1484,13 +1509,17 @@ function bmiInfo(cm, kg){
   const pos = Math.min(98.5, Math.max(1.5, idx * 25 + frac * 25));
   return { bmi: bmi, idx: idx, cat: cat, pos: pos };
 }
+function calcBmiCm(){
+  const hRaw = String(calc.height == null ? '' : calc.height).trim(), hVal = Number(hRaw);
+  return (hRaw !== '' && isFinite(hVal) && hVal >= 100 && hVal <= 250) ? hVal : 0;
+}
 function bmiOutHtml(cm, kg){
   const info = bmiInfo(cm, kg), cat = info.cat, txt = info.bmi.toFixed(1);
   const cats = BMI_CATS.map(function(c, i){
     return '<span class="' + (i === info.idx ? 'on ' : '') + c.key + '">' + c.name + '</span>';
   }).join('');
   return '<div class="bmi">' +
-    '<div class="bmi-top"><span class="bmi-lab">BMI</span><b class="bmi-num">' + txt + '</b><span class="bmi-cat ' + cat.key + '">' + cat.name + '</span></div>' +
+    '<div class="bmi-top"><span class="bmi-lab">BMI</span><b class="bmi-num ' + cat.key + '">' + txt + '</b><span class="bmi-cat ' + cat.key + '">' + cat.name + '</span></div>' +
     '<div class="bmi-gauge" role="img" aria-label="BMI ' + txt + ', ' + cat.name + ' 구간">' +
       '<div class="bmi-track" aria-hidden="true"><i class="low"></i><i class="normal"></i><i class="over"></i><i class="obese"></i>' +
         '<span class="bmi-mk ' + cat.key + '" style="left:' + info.pos.toFixed(1) + '%"></span></div>' +
@@ -1517,8 +1546,10 @@ function calcCardHtml(){
       '<label class="calc-fld"><span>만 나이</span><div class="cin"><input id="calcAge" type="number" inputmode="numeric" min="20" max="120" step="1" placeholder="35" value="' + esc(c.age) + '" aria-label="만 나이"><em>세</em></div></label>' +
       '<label class="calc-fld"><span>키</span><div class="cin"><input id="calcHeight" type="number" inputmode="decimal" min="100" max="250" step="0.1" placeholder="170" value="' + esc(c.height) + '" aria-label="키"><em>cm</em></div></label>' +
       '<label class="calc-fld"><span>몸무게</span><div class="cin"><input id="calcWeight" type="number" inputmode="decimal" min="20" max="300" step="0.1" placeholder="70" value="' + esc(c.weight) + '" aria-label="몸무게"><em>kg</em></div></label>' +
+      '<button class="calc-apply" id="calcWeightApply" type="button" data-act="calc-weight-apply" aria-label="계산기 몸무게를 오늘 통계에 반영">오늘 통계<br>반영</button>' +
     '</div>' +
     '<div class="calc-out" id="calcOut">' + calcOutHtml() + '</div>' +
+    '<p class="calc-note">몸무게 변동 시 매일 반영하여 통계에 반영하길 권장합니다</p>' +
   '</section>';
 }
 function refreshCalcOut(){
@@ -1617,10 +1648,16 @@ function weightSeries(mode){
   for(let i = 0; i < 30; i++){ const d = addDays(start, i); if(typeof state.weights[d] === 'number') pts.push({ i, x: i / 29, date: d, v: state.weights[d] }); }
   return { mode, slots: 30, pts, start, end: we };
 }
-function chartSvg(series){
+function chartSvg(series, selDate){
   const pts = series.pts;
   if(!pts.length) return '';
-  const W = 326, H = 198, L = 33, R = 15, T = 22, B = 24;
+  const n = series.slots;
+  // 라벨은 점이 14개까지일 때만 모든 점에 표시(겹침 허용). 15개부터는 점만 그리고 누른 점은 아래 선택 표시로 보여 준다.
+  const showLabels = pts.length < 15;
+  const W = 326, L = 33, R = 15, B = 24;
+  // BMI 기준 키: 계산기(meal_calc_v1)에 저장된 키를 그대로 쓴다. 없거나 범위 밖이면 BMI를 그리지 않는다.
+  const cmH = calcBmiCm();
+  const T = (showLabels && cmH) ? 38 : 22, H = (showLabels && cmH) ? 214 : 198;
   const pw = W - L - R, ph = H - T - B;
   const vals = pts.map(p => p.v);
   const mn = Math.min.apply(null, vals), mx = Math.max.apply(null, vals);
@@ -1629,8 +1666,8 @@ function chartSvg(series){
   for(const st of [0.1, 0.2, 0.25, 0.5, 1, 2, 5]){
     const pad = st * 0.35;
     const tlo = Math.floor((mn - pad) / st + 1e-9) * st, thi = Math.ceil((mx + pad) / st - 1e-9) * st;
-    const n = Math.round((thi - tlo) / st);
-    if(n >= 3 && n <= 4 && thi - tlo >= span + 0.05){ tk = { lo: tlo, step: st, n }; break; }
+    const tn = Math.round((thi - tlo) / st);
+    if(tn >= 3 && tn <= 4 && thi - tlo >= span + 0.05){ tk = { lo: tlo, step: st, n: tn }; break; }
   }
   if(!tk){
     const st = Math.max(0.1, Math.ceil((span / 3) * 10) / 10);
@@ -1640,6 +1677,7 @@ function chartSvg(series){
   const lo = tk.lo, hi = tk.lo + tk.step * tk.n;
   const X = p => L + p.x * pw;
   const Y = v => T + (hi - v) / (hi - lo) * ph;
+  const anchorAt = x => x > W - 26 ? 'end' : (x < L + 14 ? 'start' : 'middle');
   let s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="몸무게 변화 그래프">';
   // grid + y labels
   for(let i = 0; i <= tk.n; i++){
@@ -1657,28 +1695,27 @@ function chartSvg(series){
     s += '<path d="' + dl + 'L' + X(last).toFixed(1) + ' ' + base.toFixed(1) + ' L' + X(first).toFixed(1) + ' ' + base.toFixed(1) + ' Z" fill="url(#wg)"/>';
     s += '<path d="' + dl + '" fill="none" stroke="#2e7d5b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>';
   }
-  // labels (choose without collision)
-  const n = series.slots;
-  const chosen = [];
-  const tryAdd = p => { const x = X(p); if(chosen.some(c => Math.abs(X(c) - x) < 30)) return; chosen.push(p); };
-  tryAdd(pts[0]); tryAdd(pts[pts.length - 1]);
-  if(n <= 10){ pts.forEach(p => { if(chosen.indexOf(p) < 0) tryAdd(p); }); }
-  else {
-    let minP = pts[0], maxP = pts[0];
-    pts.forEach(p => { if(p.v < minP.v) minP = p; if(p.v > maxP.v) maxP = p; });
-    tryAdd(minP); tryAdd(maxP);
-    const step = Math.max(1, Math.round((n - 1) / 4));
-    const minGap = Math.max(3, Math.round(n / 10));
-    for(let i = step; i < n - 1; i += step){ const near = pts.find(p => Math.abs(p.i - i) < 1.5); if(near && !chosen.some(c => Math.abs(c.i - near.i) < minGap)) tryAdd(near); }
-  }
+  // points (선택된 점은 테두리 링으로 표시)
   for(const p of pts){
     const x = X(p), y = Y(p.v);
     const isLast = p === pts[pts.length - 1];
-    if(isLast) s += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="8" fill="#2e7d5b" opacity=".14"/>';
-    s += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + (isLast ? 4.4 : 3.5) + '" fill="#2e7d5b" stroke="#fff" stroke-width="2"/>';
-    if(chosen.indexOf(p) >= 0){
-      const nearRight = x > W - 26, nearLeft = x < L + 14;
-      s += '<text x="' + x.toFixed(1) + '" y="' + (y - 8).toFixed(1) + '" text-anchor="' + (nearRight ? 'end' : (nearLeft ? 'start' : 'middle')) + '" font-size="10" font-weight="800" fill="#235f46">' + p.v.toFixed(1) + '</text>';
+    const isSel = !!selDate && p.date === selDate;
+    s += '<g class="cpt" data-chart-date="' + p.date + '">';
+    if(isSel) s += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="10" fill="#2e7d5b" opacity=".16"/>';
+    else if(isLast) s += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="8" fill="#2e7d5b" opacity=".14"/>';
+    if(isSel) s += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="8.5" fill="none" stroke="#2e7d5b" stroke-width="2"/>';
+    s += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + ((isLast || isSel) ? 4.4 : 3.5) + '" fill="#2e7d5b" stroke="#fff" stroke-width="2"/>';
+    s += '</g>';
+  }
+  // labels: 점이 14개까지면 보이는 모든 점에 몸무게 숫자 + 그 위 BMI 숫자
+  if(showLabels){
+    for(const p of pts){
+      const x = X(p), y = Y(p.v), anchor = anchorAt(x);
+      s += '<text x="' + x.toFixed(1) + '" y="' + (y - 8).toFixed(1) + '" text-anchor="' + anchor + '" font-size="10" font-weight="800" fill="#235f46">' + p.v.toFixed(1) + '</text>';
+      if(cmH){
+        const bi = bmiInfo(cmH, p.v);
+        s += '<text class="wl-bmi ' + bi.cat.key + '" x="' + x.toFixed(1) + '" y="' + (y - 19).toFixed(1) + '" text-anchor="' + anchor + '" font-size="9">' + bi.bmi.toFixed(1) + '</text>';
+      }
     }
   }
   // x labels
@@ -1702,6 +1739,21 @@ function chartSvg(series){
   }
   s += '</svg>';
   return s;
+}
+function chartTap(svg, e){
+  const series = weightSeries(ui.chart);
+  if(series.pts.length < 15) return;
+  const W = 326, H = 198, L = 33, R = 15, T = 22;
+  const r = svg.getBoundingClientRect(), vb = svg.viewBox.baseVal;
+  if(!r.width || !r.height) return;
+  const vx = (e.clientX - r.left) / r.width * vb.width, vy = (e.clientY - r.top) / r.height * vb.height;
+  if(vy < T - 14 || vy > H - 1) return;
+  const pw = W - L - R;
+  let best = null, bd = 1e9;
+  for(const p of series.pts){ const d = Math.abs(L + p.x * pw - vx); if(d < bd){ bd = d; best = p; } }
+  if(!best || bd > 16) return;
+  ui.chartSel = (ui.chartSel === best.date) ? '' : best.date;
+  render();
 }
 function viewWeekly(){
   const start = ui.rangeStart, end = ui.rangeEnd, today = todayStr();
@@ -1739,6 +1791,19 @@ function viewWeekly(){
 
   const series = weightSeries(ui.chart);
   const pts = series.pts;
+  const longRange = pts.length >= 15;
+  const selPt = longRange && ui.chartSel ? pts.find(p => p.date === ui.chartSel) : null;
+  const cmD = calcBmiCm();
+  let pickHtml = '';
+  if(longRange){
+    if(selPt){
+      const bi = cmD ? bmiInfo(cmD, selPt.v) : null;
+      pickHtml = '<div class="cpick" id="chartPick"><span class="cpk-d"><b>' + dotDate(selPt.date) + '</b> (' + WEEK[dow(selPt.date)] + ')</span><span class="cpk-w">' + selPt.v.toFixed(1) + ' kg</span>' +
+        (bi ? '<span class="bmi-cat ' + bi.cat.key + '">BMI ' + bi.bmi.toFixed(1) + ' · ' + bi.cat.name + '</span>' : '') + '</div>';
+    } else {
+      pickHtml = '<div class="cpick hint" id="chartPickHint">점을 누르면 그날 몸무게' + (cmD ? '와 BMI' : '') + '를 볼 수 있어요</div>';
+    }
+  }
   let chartInner;
   if(!pts.length){
     chartInner = '<div class="chart-empty"><div class="ce-ic">' + IC.scale + '</div><p>이 기간엔 몸무게 기록이 없어요</p><span>오늘 탭에서 몸무게를 적어 두면<br>선택한 기간·월간 변화를 그래프로 보여 드려요</span></div>';
@@ -1751,7 +1816,7 @@ function viewWeekly(){
       '<div class="cstat"><span>시작 <em>' + mmdd(first.date) + '</em></span><b>' + first.v.toFixed(1) + ' kg</b></div>' +
       '<div class="cstat"><span>현재 <em>' + mmdd(last.date) + '</em></span><b>' + last.v.toFixed(1) + ' kg</b></div>' +
       '<div class="cstat"><span>변화</span><b class="' + chgCls + '">' + chgTxt + '</b></div></div>' +
-      '<div class="chart-wrap">' + chartSvg(series) + '</div>';
+      '<div class="chart-wrap">' + chartSvg(series, selPt ? selPt.date : '') + '</div>' + pickHtml;
   }
 
   const thisWs = weekStart(today), thisWe = addDays(thisWs, 6);
@@ -1944,6 +2009,8 @@ function onNav(nav){
   render();
 }
 function onViewClick(e){
+  const csvg = e.target.closest ? e.target.closest('.chart-wrap svg') : null;
+  if(csvg){ chartTap(csvg, e); return; }
   const nav = e.target.closest('[data-nav]');
   if(nav){ onNav(nav.dataset.nav); return; }
   const el = e.target.closest('[data-act]');
@@ -1953,6 +2020,7 @@ function onViewClick(e){
   else if(act === 'range-open'){ openRangePicker(); }
   else if(act === 'manual'){ openMemo({ date: ui.date, time: nowHM(), items: [], note: '' }); }
   else if(act === 'weight-save'){ saveWeight(); }
+  else if(act === 'calc-weight-apply'){ applyCalcWeight(); }
   else if(act === 'entry-edit'){
     const en = findEntry(ui.date, el.dataset.id);
     if(en) openMemo({ date: ui.date, time: en.time, items: en.items.map(cloneItem), note: en.note, id: en.id });
@@ -1976,6 +2044,23 @@ function saveWeight(){
   const val = Math.round(v * 10) / 10;
   state.weights[d] = val; saveState(); render();
   toast('몸무게를 저장했어요 · ' + val.toFixed(1) + ' kg');
+}
+let calcApplyTimer = 0;
+function applyCalcWeight(){
+  const raw = String(calc.weight == null ? '' : calc.weight).trim();
+  const v = parseFloat(raw);
+  if(raw === ''){ toast('몸무게를 입력해 주세요'); const inp = $('#calcWeight'); if(inp) inp.focus(); return; }
+  if(!isFinite(v) || v < 20 || v > 300){ toast('몸무게를 20~300 사이 숫자로 입력해 주세요'); const inp = $('#calcWeight'); if(inp) inp.focus(); return; }
+  const d = todayStr(), val = Math.round(v * 10) / 10;
+  state.weights[d] = val; saveState(); render();
+  toast('오늘 몸무게에 반영했어요 · ' + val.toFixed(1) + ' kg');
+  const btn = $('#calcWeightApply');
+  if(btn){ btn.classList.add('done'); btn.textContent = '반영됨'; }
+  clearTimeout(calcApplyTimer);
+  calcApplyTimer = setTimeout(function(){
+    const b = $('#calcWeightApply');
+    if(b){ b.classList.remove('done'); b.innerHTML = '오늘 통계<br>반영'; }
+  }, 1600);
 }
 async function deleteEntry(date, id){
   const en = findEntry(date, id); if(!en) return;
