@@ -1528,6 +1528,14 @@ function calcResult(){
     : 354 - 6.91 * age + 1.0 * (9.36 * kg + 726 * m);
   return { ok: true, kcal: Math.round(need), cm: cm, kg: kg };
 }
+/* 목표 칼로리: 계산기 권장값(없으면 설정값). 지난 날은 그날 잠긴 값(dayBase)을 쓴다 */
+function goalKcalNow(){ const c = calcResult(); return c.ok ? c.kcal : state.settings.goalKcal; }
+function goalKcalOf(ds){
+  const cur = goalKcalNow();
+  if(ds === todayStr()) return cur;
+  if(state.dayBase && typeof state.dayBase[ds] === 'number') return state.dayBase[ds];
+  return cur;
+}
 /* BMI — 대한비만학회 한국인 성인 기준(남녀 동일):
    저체중 18.5 미만 · 정상 18.5~22.9 · 과체중 23~24.9 · 비만 25 이상 */
 const BMI_CATS = [
@@ -1611,9 +1619,10 @@ function onCalcInput(e){
 function viewToday(){
   const d = ui.date, g = state.settings, t = dayTotals(d);
   const isToday = d === todayStr();
-  const over = t.kcal - g.goalKcal;
-  const pct = g.goalKcal > 0 ? Math.min(100, t.kcal / g.goalKcal * 100) : 0;
-  const rawPct = g.goalKcal > 0 ? Math.round(t.kcal / g.goalKcal * 100) : 0;
+  const gk = goalKcalOf(d);
+  const over = t.kcal - gk;
+  const pct = gk > 0 ? Math.min(100, t.kcal / gk * 100) : 0;
+  const rawPct = gk > 0 ? Math.round(t.kcal / gk * 100) : 0;
   const remTxt = over > 0 ? fmt(over) + ' kcal 초과' : fmt(-over) + ' kcal 남음';
 
   const w = state.weights[d];
@@ -1647,7 +1656,7 @@ function viewToday(){
         '<div class="sum-kcal"><b>' + fmt(t.kcal) + '</b><span>kcal</span></div></div>' +
         '<span class="rem' + (over > 0 ? ' over' : '') + '">' + remTxt + '</span></div>' +
       '<div class="bar' + (over > 0 ? ' over' : '') + '"><i style="width:' + pct.toFixed(1) + '%"></i></div>' +
-      '<div class="sum-goal"><span>목표 ' + fmt(g.goalKcal) + ' kcal</span><span>' + rawPct + '%</span></div>' +
+      '<div class="sum-goal"><span>목표 ' + fmt(gk) + ' kcal</span><span>' + rawPct + '%</span></div>' +
       '<div class="macros">' + macroCell('탄수화물', 'c', t.carb, g.goalCarb) + macroCell('단백질', 'p', t.protein, g.goalProtein) + macroCell('지방', 'f', t.fat, g.goalFat) + '</div>' +
     '</section>' +
     '<section class="card weight">' +
@@ -1876,7 +1885,7 @@ function viewWeekly(){
         '<div class="wsm"><div class="wl"><i class="dot p"></i>단백질</div><div class="wv">' + fmt(totalP) + '<small>g</small></div><div class="mbar"><i class="p" style="width:' + barW(totalP, goalP) + '%"></i></div><div class="wvsub">일평균 ' + fmt(avgP) + 'g</div></div>' +
         '<div class="wsm"><div class="wl"><i class="dot f"></i>지방</div><div class="wv">' + fmt(totalF) + '<small>g</small></div><div class="mbar"><i class="f" style="width:' + barW(totalF, goalF) + '%"></i></div><div class="wvsub">일평균 ' + fmt(avgF) + 'g</div></div>' +
       '</div>' +
-      '<div class="ws-note">기록 ' + recDays + '일 · 일평균은 기록한 날 기준 · 목표 ' + fmt(g.goalKcal) + ' kcal/일</div>' +
+      '<div class="ws-note">기록 ' + recDays + '일 · 일평균은 기록한 날 기준 · 목표 ' + fmt(goalKcalNow()) + ' kcal/일</div>' +
     '</section>' +
     '<section class="card table-card">' +
       '<div class="card-head"><h3>' + tableTitle + '</h3></div>' +
@@ -2371,9 +2380,10 @@ function saveMemo(){
 function openDaySheet(date){
   const list = sortEntries(state.meals[date]);
   const t = dayTotals(date), g = state.settings, w = state.weights[date], isToday = date === todayStr();
-  const over = t.kcal - g.goalKcal;
-  const pct = g.goalKcal > 0 ? Math.min(100, t.kcal / g.goalKcal * 100) : 0;
-  const rawPct = g.goalKcal > 0 ? Math.round(t.kcal / g.goalKcal * 100) : 0;
+  const gk = goalKcalOf(date);
+  const over = t.kcal - gk;
+  const pct = gk > 0 ? Math.min(100, t.kcal / gk * 100) : 0;
+  const rawPct = gk > 0 ? Math.round(t.kcal / gk * 100) : 0;
   const remTxt = !list.length ? '기록 없음' : (over > 0 ? fmt(over) + ' kcal 초과' : fmt(-over) + ' kcal 남음');
   let wBlock = '';
   if(typeof w === 'number'){
@@ -2393,7 +2403,7 @@ function openDaySheet(date){
       '<div class="ds-sum"><div class="ds-top"><div><div class="eyebrow">먹은 칼로리</div><div class="dsk"><b>' + fmt(t.kcal) + '</b><span>kcal</span></div></div>' +
         '<span class="rem' + (over > 0 && list.length ? ' over' : '') + '">' + remTxt + '</span></div>' +
         '<div class="bar' + (over > 0 && list.length ? ' over' : '') + '" style="margin-top:10px"><i style="width:' + pct.toFixed(1) + '%"></i></div>' +
-        '<div class="ds-goal">목표 ' + fmt(g.goalKcal) + ' kcal · ' + rawPct + '%' + (over > 0 && list.length ? ' · ' + fmt(over) + ' kcal 초과' : '') + '</div>' +
+        '<div class="ds-goal">목표 ' + fmt(gk) + ' kcal · ' + rawPct + '%' + (over > 0 && list.length ? ' · ' + fmt(over) + ' kcal 초과' : '') + '</div>' +
         '<div class="ds-mac"><span><i class="dot c"></i>탄 ' + t.carb + 'g</span><span><i class="dot p"></i>단 ' + t.protein + 'g</span><span><i class="dot f"></i>지 ' + t.fat + 'g</span></div></div>' +
       wBlock + mealsHtml +
     '</div>' +
