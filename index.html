@@ -2445,32 +2445,14 @@ function settingsHtml(){
         : '지금은 이 기기에만 저장돼요. Firebase 설정을 붙이면 같은 코드로 다른 기기에서도 실시간으로 이어져요.') + '</p>' +
     '</section>';
   return '<div class="sheet-grip"></div>' +
-    '<div class="sheet-head"><div><h2>설정</h2><div class="sub">내 코드·연결·목표·데이터를 관리해요</div></div><button class="xbtn" data-sheet-close aria-label="닫기">' + IC.x + '</button></div>' +
+    '<div class="sheet-head"><div><h2>설정</h2><div class="sub">내 코드와 연결을 관리해요</div></div><button class="xbtn" data-sheet-close aria-label="닫기">' + IC.x + '</button></div>' +
     '<div class="sheet-body">' +
       codeBlock +
       syncBlock +
       '<section class="set-sec">' +
-        '<h3>AI 사진 분석 연결 <span class="tag-opt">나중에 연결</span></h3>' +
-        '<label class="gfield"><span>Cloudflare Worker 주소</span><div class="gin"><input id="setAiUrl" type="url" inputmode="url" autocomplete="off" placeholder="https://내-worker.workers.dev/analyze" value="' + esc(s.aiUrl) + '"></div></label>' +
-        '<div class="ai-state' + (s.aiUrl ? ' on' : '') + '" id="aiState">' + (s.aiUrl ? IC.check + ' 연결 주소가 저장돼 있어요' : 'AI 미연결 · 사진은 직접 검색해서 추가해요') + '</div>' +
-        '<p class="hint">주소를 넣으면 분석 화면으로 사진을 보내 음식 이름·칼로리·탄단지를 자동으로 받아와요. API 키는 Worker 안에만 두고 이 앱에는 저장하지 않아요.</p>' +
-      '</section>' +
-      '<section class="set-sec">' +
-        '<h3>하루 목표</h3>' +
-        '<label class="gfield"><span>칼로리</span><div class="gin"><input id="setKcal" type="number" inputmode="numeric" min="500" max="10000" step="50" value="' + s.goalKcal + '"><em>kcal</em></div></label>' +
-        '<div class="goal3">' +
-          '<label class="gfield"><span><i class="dot c"></i>탄수화물</span><div class="gin"><input id="setCarb" type="number" inputmode="numeric" min="0" max="2000" value="' + s.goalCarb + '"><em>g</em></div></label>' +
-          '<label class="gfield"><span><i class="dot p"></i>단백질</span><div class="gin"><input id="setProt" type="number" inputmode="numeric" min="0" max="2000" value="' + s.goalProtein + '"><em>g</em></div></label>' +
-          '<label class="gfield"><span><i class="dot f"></i>지방</span><div class="gin"><input id="setFat" type="number" inputmode="numeric" min="0" max="2000" value="' + s.goalFat + '"><em>g</em></div></label>' +
-        '</div>' +
-        '<p class="hint">바꾸면 바로 저장되고 오늘·주간·달력에 바로 반영돼요.</p>' +
-      '</section>' +
-      '<section class="set-sec">' +
-        '<h3>데이터 백업</h3>' +
-        '<div class="brow"><button class="btn btn-soft" id="btnExport" type="button">' + IC.down + ' JSON 내보내기</button><button class="btn btn-soft" id="btnImport" type="button">' + IC.up + ' JSON 가져오기</button></div>' +
-        '<input type="file" id="importFile" accept="application/json,.json" hidden>' +
-        '<p class="hint">이 코드의 기록은 이 기기에만 저장돼요. 기기를 바꾸기 전에 내보내기로 백업해 두세요.</p>' +
-        '<button class="btn btn-danger" id="btnReset" type="button">전체 초기화</button>' +
+        '<h3>AI 사진 분석 연결' + (s.aiUrl ? ' <span class="tag-opt">연결됨</span>' : '') + '</h3>' +
+        '<div class="ai-state' + (s.aiUrl ? ' on' : '') + '" id="aiState">' + (s.aiUrl ? IC.check + ' 연결돼 있어요 · 사진을 찍으면 음식 이름·칼로리·탄단지를 자동으로 받아와요' : 'AI 미연결 · 사진은 직접 검색해서 추가해요') + '</div>' +
+        '<p class="hint">사진은 분석 서버로만 보내고, API 키는 앱에 저장하지 않아요.</p>' +
       '</section>' +
       '<section class="set-sec">' +
         '<h3>홈 화면에 설치</h3>' + installBlock +
@@ -2480,9 +2462,8 @@ function settingsHtml(){
 }
 let goalTimer = null, aiTimer = null;
 function readGoalsFromSheet(){
-  const k = $('#setKcal'); if(!k) return;
+  if(!$('#setCarb')) return;
   const s = state.settings;
-  s.goalKcal = Math.round(clampNum(k.value, 500, 10000, s.goalKcal));
   s.goalCarb = Math.round(clampNum($('#setCarb').value, 0, 2000, s.goalCarb));
   s.goalProtein = Math.round(clampNum($('#setProt').value, 0, 2000, s.goalProtein));
   s.goalFat = Math.round(clampNum($('#setFat').value, 0, 2000, s.goalFat));
@@ -2534,25 +2515,6 @@ function bindSettings(){
     el.addEventListener('input', () => { clearTimeout(goalTimer); goalTimer = setTimeout(readGoalsFromSheet, 260); });
     el.addEventListener('change', () => { clearTimeout(goalTimer); readGoalsFromSheet(); });
     el.addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); el.blur(); } });
-  });
-  const ai = $('#setAiUrl');
-  ai.addEventListener('input', () => { clearTimeout(aiTimer); aiTimer = setTimeout(applyAiUrlFromSheet, 380); });
-  ai.addEventListener('change', () => { clearTimeout(aiTimer); applyAiUrlFromSheet(); });
-  $('#btnExport').addEventListener('click', exportJson);
-  $('#btnImport').addEventListener('click', () => $('#importFile').click());
-  $('#importFile').addEventListener('change', e => {
-    const f = e.target.files && e.target.files[0]; e.target.value = '';
-    importJsonFile(f);
-  });
-  $('#btnReset').addEventListener('click', async () => {
-    const ok = await confirmDialog({ title: '모든 기록을 지울까요?', msg: '코드 ' + activeCode + '의 식단·몸무게 기록과 목표 설정이 모두 사라져요. 되돌릴 수 없어요.', ok: '전체 초기화', danger: true });
-    if(!ok) return;
-    state = blankState(); saveState();
-    closeSheet();
-    ui.tab = 'today'; ui.date = todayStr();
-    ui.rangeStart = weekStart(ui.date); ui.rangeEnd = addDays(ui.rangeStart, 6); ui.chart = 'week';
-    const n = new Date(); ui.calY = n.getFullYear(); ui.calM = n.getMonth();
-    render(); toast('모두 초기화했어요');
   });
   const bcopy = $('#btnCopyCode');
   if(bcopy) bcopy.addEventListener('click', copyActiveCode);
