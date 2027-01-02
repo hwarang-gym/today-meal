@@ -2430,7 +2430,7 @@ BURN_EX.forEach(function(e){ BURN_BY_ID[e.id] = e; });
 const BURN_CAT_LABEL = { strength: '근력', plyometrics: '점프', cardio: '유산소' };
 const BURN_CAT_CLS = { strength: 'st', plyometrics: 'pl', cardio: 'ca' };
 const BURN_LV = ['', '초급', '중급', '고급'];
-const BURN_QUICK = { rep: [10, 20, 30, 50], min: [5, 10, 20, 30] };
+const BURN_QUICK = { rep: [1, 10, 50, 100], min: [1, 5, 10, 30] };
 /* 운동법 — free-exercise-db 원본 설명을 한국어 단계별 안내로 옮기고, 시범 사진 경로(보통 2장)를 함께 둔 것 */
 const BURN_GUIDE_IMG_BASE = 'https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/';
 const BURN_GUIDES = {
@@ -2835,9 +2835,9 @@ function viewBurn(){
 
 /* ---------- 운동 추가·수정 시트 ---------- */
 function burnQuickHtml(){
-  const bs = ui.burnSheet, cur = Math.max(0, num(bs.value));
+  const bs = ui.burnSheet;
   return BURN_QUICK[bs.mode].map(function(q){
-    return '<button type="button" data-bs-quick="' + q + '" class="' + (cur === q ? 'on' : '') + '">' + q + burnUnits(bs.mode) + '</button>';
+    return '<button type="button" data-bs-quick="' + q + '">+' + q + burnUnits(bs.mode) + '</button>';
   }).join('');
 }
 function burnSheetHtml(){
@@ -2862,9 +2862,9 @@ function burnSheetHtml(){
         '<div class="bs-ex-r"><b>분당 ' + burnPerMin(ex, wt.kg).toFixed(1) + ' kcal</b>' + repLine + '</div>' +
       '</div>' + seg +
       '<div class="bs-quick" id="bsQuick">' + burnQuickHtml() + '</div>' +
-      '<label class="bs-fld" for="burnValue"><span id="bsUnitLab">' + (bs.mode === 'min' ? '시간' : '횟수') + '</span>' +
-        '<div class="bs-in"><input id="burnValue" type="number" inputmode="numeric" min="1" step="1" value="' + esc(String(bs.value)) + '" aria-label="' + (bs.mode === 'min' ? '시간(분)' : '횟수(회)') + '"><em id="bsUnit">' + burnUnits(bs.mode) + '</em></div>' +
-      '</label>' +
+      '<div class="bs-fld"><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px"><label for="burnValue" id="bsUnitLab" style="margin:0">' + (bs.mode === 'min' ? '시간' : '횟수') + '</label><button type="button" data-bs-reset="1" style="font-size:13px;font-weight:800;color:#932252;background:#fbeaf1;border:1px solid rgba(184,50,106,.28);border-radius:8px;padding:3px 10px">초기화</button></div>' +
+        '<div class="bs-in"><input id="burnValue" type="number" inputmode="numeric" min="0" step="1" value="' + esc(String(bs.value)) + '" aria-label="' + (bs.mode === 'min' ? '시간(분)' : '횟수(회)') + '"><em id="bsUnit">' + burnUnits(bs.mode) + '</em></div>' +
+      '</div>' +
       '<div class="bs-prev"><div class="pl">예상 소모<div class="psub" id="bsBase"></div></div><div class="pr"><b id="bsKcal">0</b><span>kcal</span></div></div>' +
     '</div>' +
     '<div class="sheet-foot"><button class="btn btn-cancel" type="button" data-burn-close>취소</button><button class="btn btn-save" type="button" id="burnSave">' + (isEdit ? '수정 저장' : '추가하기') + '</button></div>';
@@ -2880,7 +2880,6 @@ function paintBurnSheet(){
       ? '체중 ' + burnKgStr(wt.kg) + ' kg · 1회 ' + burnPerRep(ex, wt.kg).toFixed(2) + ' kcal · ' + (ex.lab ? '실측' : '추정')
       : '체중 ' + burnKgStr(wt.kg) + ' kg · 분당 ' + burnPerMin(ex, wt.kg).toFixed(1) + ' kcal';
   }
-  $$('#bsQuick [data-bs-quick]').forEach(function(b){ b.classList.toggle('on', num(b.dataset.bsQuick) === raw); });
 }
 function syncBurnSheet(){
   const bs = ui.burnSheet; if(!bs) return;
@@ -2956,9 +2955,15 @@ function onGuideClick(e){
 function onBurnSheetClick(e){
   const bs = ui.burnSheet; if(!bs) return;
   if(e.target.closest('[data-burn-close]')){ closeSheet(); return; }
+  if(e.target.closest('[data-bs-reset]')){
+    bs.value = 0;
+    const inp = $('#burnValue'); if(inp) inp.value = 0;
+    paintBurnSheet();
+    return;
+  }
   const q = e.target.closest('[data-bs-quick]');
   if(q){
-    bs.value = +q.dataset.bsQuick;
+    bs.value = Math.max(0, num(bs.value)) + (+q.dataset.bsQuick);
     const inp = $('#burnValue'); if(inp) inp.value = bs.value;
     paintBurnSheet();
     return;
