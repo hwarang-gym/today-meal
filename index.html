@@ -89,10 +89,17 @@ svg{display:block}
 .eyebrow{font-size:12.5px;font-weight:700;color:var(--muted);letter-spacing:-.01em}
 
 /* ---------- today summary ---------- */
-.sum-top{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
-.sum-kcal{display:flex;align-items:baseline;gap:4px;margin-top:2px}
-.sum-kcal b{font-size:37px;font-weight:800;letter-spacing:-.04em;line-height:1.05;font-variant-numeric:tabular-nums}
-.sum-kcal span{font-size:14px;font-weight:700;color:var(--muted)}
+.sum-top{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;align-items:end}
+.sum-col{min-width:0}
+.sum-col.c{text-align:center}
+.sum-col.r{text-align:right}
+.sum-kcal{display:flex;align-items:baseline;gap:2px;margin-top:2px;flex-wrap:nowrap}
+.sum-col.c .sum-kcal{justify-content:center}
+.sum-col.r .sum-kcal{justify-content:flex-end}
+.sum-kcal b{font-size:24px;font-weight:800;letter-spacing:-.04em;line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sum-kcal b.burn-v{color:var(--green-d)}
+.sum-kcal span{font-size:12px;font-weight:700;color:var(--muted);white-space:nowrap}
+.sum-rem-line{font-size:14px;font-weight:800;color:#d64545;margin-top:4px;font-variant-numeric:tabular-nums}
 .rem{font-size:12.5px;font-weight:800;padding:6px 11px;border-radius:999px;background:var(--green-soft);color:var(--green-d);white-space:nowrap;margin-bottom:5px;font-variant-numeric:tabular-nums}
 .rem.over{background:var(--over-soft);color:#b43232}
 .bar{height:10px;border-radius:999px;background:#e8ede8;overflow:hidden;margin-top:12px}
@@ -236,8 +243,8 @@ svg{display:block}
 
 /* ---------- bottom tab bar ---------- */
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;justify-content:center;pointer-events:none}
-.tabbar-in{pointer-events:auto;width:100%;max-width:480px;display:grid;grid-template-columns:repeat(4,1fr);background:rgba(255,255,255,.95);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--line);padding:7px 12px calc(8px + env(safe-area-inset-bottom))}
-.tab{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:14px;font-weight:800;color:#93a097;padding:2px 0 1px;letter-spacing:-.01em;white-space:nowrap}
+.tabbar-in{pointer-events:auto;width:100%;max-width:480px;display:grid;grid-template-columns:repeat(5,1fr);background:rgba(255,255,255,.95);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--line);padding:7px 4px calc(8px + env(safe-area-inset-bottom))}
+.tab{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:14px;font-weight:800;color:#93a097;padding:2px 0 1px;letter-spacing:-.045em;white-space:nowrap}
 .tico{width:48px;height:29px;border-radius:999px;display:grid;place-items:center;transition:background .2s}
 .tico svg{width:23px;height:23px}
 .tab.on{color:var(--green-d)}
@@ -246,6 +253,104 @@ svg{display:block}
 .health-sheet figure{margin:0;background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 1px 2px rgba(20,45,30,.05)}
 .health-sheet img{display:block;width:100%;height:auto}
 .health-sheet figcaption{font-size:14px;font-weight:800;color:var(--muted);padding:9px 14px 11px;text-align:center;letter-spacing:-.01em}
+
+/* ---------- 칼로리소모 (운동 기록) ---------- */
+.burn-sum{padding:17px 18px 15px}
+.burn-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.burn-big{display:flex;align-items:baseline;gap:5px;margin-top:2px}
+.burn-big b{font-size:40px;font-weight:800;letter-spacing:-.04em;line-height:1.05;font-variant-numeric:tabular-nums}
+.burn-big span{font-size:15px;font-weight:700;color:var(--muted)}
+.burn-ic{width:48px;height:48px;border-radius:16px;background:var(--green-soft);color:var(--green);display:grid;place-items:center;flex:none}
+.burn-ic svg{width:26px;height:26px}
+.burn-sub{font-size:14px;font-weight:700;color:var(--muted);margin-top:7px;font-variant-numeric:tabular-nums}
+.burn-note{font-size:14px;font-weight:600;color:var(--muted);background:var(--fill);border-radius:12px;padding:9px 12px;margin-top:11px;line-height:1.45;word-break:keep-all}
+.btag{display:inline-flex;align-items:center;font-size:13px;font-weight:800;padding:3px 8px;border-radius:999px;line-height:1.25;white-space:nowrap;letter-spacing:-.01em;background:var(--fill);color:var(--muted)}
+.btag.cat-st{background:var(--green-soft);color:var(--green-d)}
+.btag.cat-pl{background:#fff4e2;color:#a35b07}
+.btag.cat-ca{background:#e8f0fd;color:#2357b8}
+.bbadge{display:inline-flex;align-items:center;font-style:normal;font-size:12px;font-weight:800;padding:2px 6px;border-radius:6px;line-height:1.25;white-space:nowrap;letter-spacing:-.01em}
+.bbadge.lab{background:var(--green-soft);color:var(--green-d)}
+.bbadge.est{background:var(--fill);color:var(--muted)}
+.wk-card{background:#fff;border-radius:16px;border:1px solid rgba(228,234,228,.9);box-shadow:0 1px 2px rgba(22,45,32,.03),0 6px 16px -11px rgba(22,45,32,.14);padding:10px 13px 8px;margin-bottom:8px}
+.wk-top{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.wk-l{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 6px}
+.wk-name{font-size:15.5px;font-weight:800;letter-spacing:-.025em;line-height:1.35;word-break:keep-all}
+.wk-how{font-size:12.5px;font-weight:700;color:var(--ink2);font-variant-numeric:tabular-nums;line-height:1.35;display:inline-flex;align-items:center;flex-wrap:wrap;gap:3px}
+.wk-kcal{font-size:19px;font-weight:800;letter-spacing:-.025em;white-space:nowrap;font-variant-numeric:tabular-nums;line-height:1.25;flex:none}
+.wk-kcal small{font-size:14px;color:var(--muted);font-weight:700;margin-left:2px}
+.wk-foot{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:6px}
+.wk-tags{display:flex;flex-wrap:wrap;gap:4px;min-width:0}
+.wk-acts{display:flex;gap:2px;flex:none}
+.wk-acts button{display:inline-flex;align-items:center;gap:3px;font-size:13.5px;font-weight:700;color:var(--muted);padding:3px 6px;border-radius:8px;white-space:nowrap}
+.wk-acts button svg{width:14px;height:14px}
+.wk-acts button:active{background:var(--fill)}
+.wk-acts button.del:active{color:var(--over);background:var(--over-soft)}
+.burn-sec2{margin-top:20px}
+.bsub-seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--fill);border-radius:14px;padding:4px;margin-bottom:12px}
+.bsub-seg button{height:40px;border-radius:10px;font-size:15px;font-weight:800;color:var(--muted);transition:all .15s}
+.bsub-seg button.on{background:#fff;color:var(--green-d);box-shadow:0 2px 6px rgba(22,45,32,.1)}
+.bp-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:var(--fill);border-radius:12px;padding:3px;margin-bottom:10px}
+.bp-tabs button{height:36px;border-radius:9px;font-size:14px;font-weight:800;color:var(--muted);transition:all .15s}
+.bp-tabs button.on{background:var(--green);color:#fff;box-shadow:0 4px 10px -4px rgba(46,125,91,.5)}
+.bst-card{padding:10px 14px}
+.bst-row{display:grid;grid-template-columns:1fr 78px 76px;gap:8px;align-items:center;padding:10px 2px;border-top:1px solid var(--line2);font-variant-numeric:tabular-nums}
+.bst-row.hd{border-top:0;padding:2px 2px 8px;font-size:13px;font-weight:800;color:var(--faint)}
+.bst-row.hd span:nth-child(2),.bst-row.hd span:nth-child(3){text-align:right}
+.bst-name{font-size:15px;font-weight:800;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bst-val{text-align:right;font-size:14px;font-weight:700;color:var(--ink2);white-space:nowrap}
+.bst-kcal{text-align:right;font-size:15px;font-weight:800;color:var(--green-d);white-space:nowrap}
+.bst-kcal small{font-size:12px;color:var(--muted);font-weight:700;margin-left:1px}
+.bst-row.tot{border-top:1.5px solid var(--line);margin-top:2px;padding:12px 2px 4px}
+.bst-row.tot .bst-name{font-size:14.5px;color:var(--ink)}
+.bst-row.tot .bst-val{font-size:13px;color:var(--muted)}
+.bst-row.tot .bst-kcal{font-size:17px;color:var(--ink)}
+.bst-empty{text-align:center;color:var(--faint);font-size:14px;font-weight:600;padding:28px 12px}
+.burn-tools{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+.bpills{display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding:1px 0 2px;scrollbar-width:none}
+.bpills::-webkit-scrollbar{display:none}
+.bpil{flex:none;display:inline-flex;align-items:center;gap:4px;height:36px;padding:0 11px;border-radius:999px;background:#fff;border:1px solid var(--line);color:var(--ink2);font-size:14px;font-weight:800;letter-spacing:-.02em;white-space:nowrap}
+.bpil em{font-style:normal;font-size:12px;font-weight:800;color:var(--faint);font-variant-numeric:tabular-nums;letter-spacing:0}
+.bpil.on{background:var(--green);border-color:var(--green);color:#fff;box-shadow:0 5px 12px -6px rgba(46,125,91,.55)}
+.bpil.on em{color:rgba(255,255,255,.82)}
+.ex-card{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left;background:#fff;border:1px solid rgba(228,234,228,.9);border-radius:16px;box-shadow:0 1px 2px rgba(22,45,32,.03),0 5px 14px -11px rgba(22,45,32,.14);padding:11px 12px 11px 14px;margin-bottom:8px;transition:transform .08s,background .15s}
+.ex-card:active{transform:scale(.99);background:var(--green-tint)}
+.ex-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.ex-name{display:block;font-size:15px;font-weight:800;letter-spacing:-.025em;line-height:1.3;word-break:keep-all}
+.ex-tags{display:flex;flex-wrap:wrap;gap:4px}
+.ex-side{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:1px;text-align:right}
+.ex-k{font-size:13.5px;font-weight:600;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums;line-height:1.4}
+.ex-k b{font-weight:800;color:var(--ink)}
+.ex-k .bbadge{margin-left:3px}
+.ex-plus{display:inline-flex;align-items:center;justify-content:center;gap:1px;margin-top:5px;height:30px;padding:0 10px;border-radius:10px;background:var(--green-soft);color:var(--green-d);font-size:13.5px;font-weight:800;white-space:nowrap;letter-spacing:-.02em}
+.ex-plus svg{width:12px;height:12px}
+.ex-card:active .ex-plus{background:#d9eae0}
+/* 운동 추가·수정 시트 */
+.bs-ex{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;background:var(--green-tint);border:1px solid #d6e9df;border-radius:16px;padding:12px 14px;margin-bottom:12px}
+.bs-ex-l{min-width:0;flex:1}
+.bs-ex-name{font-size:17px;font-weight:800;letter-spacing:-.03em;line-height:1.3;word-break:keep-all}
+.bs-ex-name small{display:block;font-size:12px;font-weight:700;color:var(--muted);letter-spacing:0;margin-top:2px}
+.bs-ex .ex-tags{margin-top:6px}
+.bs-ex-r{flex:none;text-align:right;display:flex;flex-direction:column;gap:2px}
+.bs-ex-r b{font-size:14px;font-weight:800;color:var(--green-d);white-space:nowrap;font-variant-numeric:tabular-nums}
+.bs-seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--fill);border-radius:13px;padding:3px;margin-bottom:10px}
+.bs-seg button{height:42px;border-radius:10px;font-size:14.5px;font-weight:800;color:var(--muted)}
+.bs-seg button.on{background:#fff;color:var(--green-d);box-shadow:0 1px 3px rgba(22,45,32,.16)}
+.bs-quick{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}
+.bs-quick button{height:44px;border-radius:12px;background:var(--fill);color:var(--ink2);font-size:14px;font-weight:800;letter-spacing:-.02em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.bs-quick button.on{background:var(--green-soft);color:var(--green-d);box-shadow:inset 0 0 0 1.5px #b7dcc7}
+.bs-quick button:active{transform:scale(.97)}
+.bs-fld{display:flex;flex-direction:column;gap:6px}
+.bs-fld>span{font-size:14px;font-weight:700;color:var(--muted)}
+.bs-in{display:flex;align-items:center;gap:8px;height:58px;background:var(--fill);border:1.5px solid var(--line);border-radius:15px;padding:0 15px;transition:border-color .15s,background .15s}
+.bs-in:focus-within{border-color:var(--green);background:#fff;box-shadow:0 0 0 3px rgba(46,125,91,.1)}
+.bs-in input{flex:1;min-width:0;height:100%;border:0;background:transparent;outline:none;padding:0;font-size:24px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;width:100%}
+.bs-in em{flex:none;font-style:normal;font-size:16px;font-weight:800;color:var(--muted)}
+.bs-prev{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--green-tint);border:1px solid #d6e9df;border-radius:16px;padding:12px 15px;margin-top:12px}
+.bs-prev .pl{font-size:14px;font-weight:800;color:var(--green-d)}
+.bs-prev .psub{font-size:13.5px;font-weight:600;color:var(--muted);margin-top:2px;line-height:1.4;font-variant-numeric:tabular-nums;word-break:keep-all}
+.bs-prev .pr{display:flex;align-items:baseline;gap:3px;flex:none;font-variant-numeric:tabular-nums}
+.bs-prev .pr b{font-size:30px;font-weight:800;letter-spacing:-.04em;color:var(--green-d);line-height:1.05}
+.bs-prev .pr span{font-size:14px;font-weight:700;color:var(--muted)}
 
 /* ---------- install banner ---------- */
 .install{display:flex;align-items:center;gap:10px;background:linear-gradient(135deg,#e7f2ec,#f4f9f5);border:1px solid #d2e6da;border-radius:16px;padding:10px 11px;margin-bottom:12px}
@@ -431,9 +536,11 @@ svg{display:block}
 .card-head h3{margin:0;font-size:15px;font-weight:800;letter-spacing:-.025em}
 .card-head .csub{font-size:14px;color:var(--muted);font-weight:600;margin-top:1px;font-variant-numeric:tabular-nums}
 .wtable{display:block}
-.wrow{display:grid;grid-template-columns:42px 1fr 62px;gap:8px;align-items:center;padding:8px 2px;border-top:1px solid var(--line2);font-variant-numeric:tabular-nums}
-.wrow.hd{border-top:0;padding:2px 2px 6px;font-size:14px;font-weight:800;color:var(--faint);letter-spacing:.01em}
-.wrow.hd span:last-child{text-align:right}
+.wrow{display:grid;grid-template-columns:42px 1fr 54px 54px;gap:6px;align-items:center;padding:8px 2px;border-top:1px solid var(--line2);font-variant-numeric:tabular-nums}
+.wrow[data-wdate]{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation;cursor:pointer;transition:background .15s}
+.wrow[data-wdate].holding{background:var(--fill);border-radius:10px}
+.wrow.hd{border-top:0;padding:2px 2px 6px;font-size:13px;font-weight:800;color:var(--faint);letter-spacing:.01em}
+.wrow.hd span:nth-child(3),.wrow.hd span:nth-child(4){text-align:right}
 .wrow.is-today{background:var(--green-tint);border-radius:10px;border-top-color:transparent;padding-left:6px;padding-right:6px;margin:0 -4px}
 .wd{display:flex;flex-direction:column;line-height:1.25}
 .wd b{font-size:12.5px;font-weight:800;color:var(--ink2)}
@@ -442,12 +549,24 @@ svg{display:block}
 .wm{font-size:14px;font-weight:600;color:var(--ink2);line-height:1.42;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all}
 .wrow.none .wm{color:var(--faint);font-weight:600}
 .wk{text-align:right;font-size:13px;font-weight:800;letter-spacing:-.02em;white-space:nowrap}
-.wk small{font-size:14px;font-weight:700;color:var(--muted)}
+.wk.burn{color:var(--green-d)}
+.wk small{font-size:12px;font-weight:700;color:var(--muted)}
 .wrow.none .wk{color:var(--faint);font-weight:700}
 .wrow.wfoot{border-top:1.5px solid var(--line);margin-top:2px;padding-top:10px}
 .wrow.wfoot .wd b{font-size:12px;color:var(--ink)}
-.wrow.wfoot .wm{display:block;font-size:14px;color:var(--muted);font-weight:700;-webkit-line-clamp:unset}
-.wrow.wfoot .wk{font-size:14px;color:var(--green-d)}
+.wrow.wfoot .wm{display:block;font-size:13px;color:var(--muted);font-weight:700;-webkit-line-clamp:unset}
+.wrow.wfoot .wk{font-size:13.5px;color:var(--ink)}
+.wrow.wfoot .wk.burn{color:var(--green-d)}
+.wk-pop-sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.wk-pop-box{background:var(--fill);border-radius:12px;padding:10px 8px;text-align:center}
+.wk-pop-box span{display:block;font-size:12px;font-weight:700;color:var(--muted)}
+.wk-pop-box b{display:block;font-size:17px;font-weight:800;margin-top:2px;font-variant-numeric:tabular-nums}
+.wk-pop-box.b b{color:var(--green-d)}
+.wk-pop-sec{font-size:13px;font-weight:800;color:var(--ink2);margin:12px 0 6px}
+.wk-pop-li{display:flex;justify-content:space-between;gap:8px;padding:7px 2px;border-top:1px solid var(--line2);font-size:14px;font-variant-numeric:tabular-nums}
+.wk-pop-li b{font-weight:800;white-space:nowrap}
+.wk-pop-li.b b{color:var(--green-d)}
+.wk-pop-empty{font-size:13px;color:var(--faint);padding:6px 2px}
 
 .chart-card{padding:15px 14px 12px}
 .seg{display:inline-flex;background:var(--fill);border-radius:11px;padding:3px;gap:2px;flex:none}
@@ -701,6 +820,10 @@ body.gate-open .app,body.gate-open .tabbar{display:none}
         <span class="tico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12h17"/><path d="M5.2 12a6.8 6.8 0 0 0 13.6 0"/><path d="M9.2 8.2c-.7-.9.5-1.5 0-2.7"/><path d="M14.8 8.2c-.7-.9.5-1.5 0-2.7"/></svg></span>
         오늘 식단
       </button>
+      <button class="tab" data-tab="burn">
+        <span class="tico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2c.4 2.9 3.9 4.6 4.5 8.1a5.3 5.3 0 0 1-10.5 1.4c.3-1.8 1.5-2.8 2-4.4 1 1 1.5 1.8 1.6 2.7.6-2.4.8-5.2 2.4-7.8z"/><path d="M12 14.1c1.2 1 1.8 1.9 1.8 3a1.85 1.85 0 0 1-3.6.3c0-1.1.6-2.1 1.8-3.3z"/></svg></span>
+        칼로리소모
+      </button>
       <button class="tab" data-tab="weekly">
         <span class="tico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16"/><path d="M7 20v-5"/><path d="M12 20V9"/><path d="M17 20V4"/></svg></span>
         통계
@@ -816,7 +939,8 @@ const IC = {
   up:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19.5v-11"/><path d="M7.5 13L12 8.5 16.5 13"/><path d="M5 4.5h14"/></svg>',
   img:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M4 17l5-4.5 3.5 3 3-2.5L20 17"/></svg>',
   copy:'<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8.5" y="8.5" width="11" height="11" rx="3"/><path d="M15.5 8.5V7A2.5 2.5 0 0 0 13 4.5H7A2.5 2.5 0 0 0 4.5 7v6A2.5 2.5 0 0 0 7 15.5h1.5"/></svg>',
-  swap:'<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5h13"/><path d="M13.5 5L17 8.5 13.5 12"/><path d="M20 15.5H7"/><path d="M10.5 12L7 15.5 10.5 19"/></svg>'
+  swap:'<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5h13"/><path d="M13.5 5L17 8.5 13.5 12"/><path d="M20 15.5H7"/><path d="M10.5 12L7 15.5 10.5 19"/></svg>',
+  flame:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2c.4 2.9 3.9 4.6 4.5 8.1a5.3 5.3 0 0 1-10.5 1.4c.3-1.8 1.5-2.8 2-4.4 1 1 1.5 1.8 1.6 2.7.6-2.4.8-5.2 2.4-7.8z"/><path d="M12 14.1c1.2 1 1.8 1.9 1.8 3a1.85 1.85 0 0 1-3.6.3c0-1.1.6-2.1 1.8-3.3z"/></svg>'
 };
 
 /* ---------- small helpers ---------- */
@@ -1244,7 +1368,7 @@ try { window.mealSync = sync; } catch(err){} // 어댑터 상태 점검용 (load
 
 const DEF_SET = { goalKcal: 2000, goalCarb: 250, goalProtein: 120, goalFat: 60, aiUrl: 'https://today-meal.godginami.workers.dev/' };
 
-function blankState(){ return { version: 1, settings: Object.assign({}, DEF_SET), meals: {}, weights: {}, dayBase: {} }; }
+function blankState(){ return { version: 1, settings: Object.assign({}, DEF_SET), meals: {}, weights: {}, dayBase: {}, workouts: {} }; }
 function normItem(it){
   if(!it || typeof it !== 'object') return null;
   const name = String(it.name == null ? '' : it.name).trim().slice(0, 30);
@@ -1265,6 +1389,26 @@ function normEntry(e){
   };
   if(photo) out.photo = photo;   // 예전 기록에 남아 있는 사진만 그대로 보존
   return out;
+}
+function normWorkout(w){
+  if(!w || typeof w !== 'object') return null;
+  const exId = String(w.exId == null ? '' : w.exId).trim().slice(0, 60);
+  const name = String(w.name == null ? '' : w.name).trim().slice(0, 30);
+  if(!exId || !name) return null;
+  const mode = w.mode === 'min' ? 'min' : 'rep';
+  let value = mode === 'rep' ? Math.round(num(w.value)) : Math.round(clampNum(w.value, 0.1, 1440, 0) * 10) / 10;
+  if(!isFinite(value) || value <= 0) return null;
+  if(mode === 'rep') value = Math.min(9999, Math.max(1, value));
+  return {
+    id: String(w.id || genId()),
+    exId: exId,
+    name: name,
+    mode: mode,
+    value: value,
+    kcal: Math.max(0, Math.round(num(w.kcal))),
+    met: Math.round(clampNum(w.met, 0.5, 30, 3) * 100) / 100,
+    basis: typeof w.basis === 'string' ? w.basis.slice(0, 30) : ''
+  };
 }
 function normalize(o){
   const b = blankState();
@@ -1291,6 +1435,13 @@ function normalize(o){
   if(o.dayBase && typeof o.dayBase === 'object'){
     for(const d of Object.keys(o.dayBase)){
       if(/^\d{4}-\d{2}-\d{2}$/.test(d)) b.dayBase[d] = Math.round(clampNum(o.dayBase[d], 500, 10000, DEF_SET.goalKcal));
+    }
+  }
+  if(o.workouts && typeof o.workouts === 'object'){
+    for(const d of Object.keys(o.workouts)){
+      if(!/^\d{4}-\d{2}-\d{2}$/.test(d) || !Array.isArray(o.workouts[d])) continue;
+      const list = o.workouts[d].map(normWorkout).filter(Boolean);
+      if(list.length) b.workouts[d] = list;
     }
   }
   return b;
@@ -1350,7 +1501,10 @@ const ui = {
   chartSel: '',
   memo: null,
   camera: null,
-  searchQ: ''
+  searchQ: '',
+  burnCat: 'all',
+  burnQ: '',
+  burnSheet: null
 };
 
 /* ============================================================
@@ -1637,9 +1791,11 @@ function viewToday(){
   const d = ui.date, g = state.settings, t = dayTotals(d);
   const isToday = d === todayStr();
   const gk = goalKcalOf(d);
-  const over = t.kcal - gk;
-  const pct = gk > 0 ? Math.min(100, t.kcal / gk * 100) : 0;
-  const rawPct = gk > 0 ? Math.round(t.kcal / gk * 100) : 0;
+  const burned = Math.round(burnDayTotal(d, burnWeight().kg));
+  const net = t.kcal - burned;
+  const over = net - gk;
+  const pct = gk > 0 ? Math.max(0, Math.min(100, net / gk * 100)) : 0;
+  const rawPct = gk > 0 ? Math.round(net / gk * 100) : 0;
   const remTxt = over > 0 ? fmt(over) + ' kcal 초과' : fmt(-over) + ' kcal 남음';
 
   const list = sortEntries(state.meals[d]);
@@ -1654,11 +1810,17 @@ function viewToday(){
     '</div>' +
     calcCardHtml() +
     '<section class="card summary">' +
-      '<div class="sum-top"><div><div class="eyebrow">' + (isToday ? '오늘 먹은 칼로리' : '먹은 칼로리') + '</div>' +
-        '<div class="sum-kcal"><b>' + fmt(t.kcal) + '</b><span>kcal</span></div></div>' +
-        '<span class="rem' + (over > 0 ? ' over' : '') + '">' + remTxt + '</span></div>' +
+      '<div class="sum-top">' +
+        '<div class="sum-col"><div class="eyebrow">' + (isToday ? '오늘 먹은 칼로리' : '먹은 칼로리') + '</div>' +
+          '<div class="sum-kcal"><b>' + fmt(t.kcal) + '</b><span>kcal</span></div></div>' +
+        '<div class="sum-col c"><div class="eyebrow">운동 소모</div>' +
+          '<div class="sum-kcal"><b class="burn-v">' + (burned > 0 ? '-' : '') + fmt(burned) + '</b><span>kcal</span></div></div>' +
+        '<div class="sum-col r"><div class="eyebrow">' + (isToday ? '오늘 총 섭취' : '총 섭취') + '</div>' +
+          '<div class="sum-kcal"><b>' + fmt(net) + '</b><span>kcal</span></div></div>' +
+      '</div>' +
       '<div class="bar' + (over > 0 ? ' over' : '') + '"><i style="width:' + pct.toFixed(1) + '%"></i></div>' +
       '<div class="sum-goal"><span>목표 ' + fmt(gk) + ' kcal</span><span>' + rawPct + '%</span></div>' +
+      '<div class="sum-rem-line">' + remTxt + '</div>' +
       '<div class="macros">' + (function(){ const gm = goalMacrosOf(d); return macroCell('탄수화물', 'c', t.carb, gm.carb) + macroCell('단백질', 'p', t.protein, gm.protein) + macroCell('지방', 'f', t.fat, gm.fat); })() + '</div>' +
     '</section>' +
     '<div class="actions">' +
@@ -1802,16 +1964,20 @@ function viewWeekly(){
   const allDays = []; for(let i = 0; i < n; i++) allDays.push(addDays(start, i));
   const showAll = n <= 31;
   const g = state.settings;
-  let totalK = 0, totalC = 0, totalP = 0, totalF = 0, recDays = 0;
+  let totalK = 0, totalC = 0, totalP = 0, totalF = 0, totalB = 0, recDays = 0;
+  const wKg = burnWeight().kg;
   const rows = [];
   allDays.forEach(d => {
     const list = sortEntries(state.meals[d]);
     const dt = dayTotals(d);
-    const has = list.length > 0;
-    if(has){ recDays++; totalK += dt.kcal; totalC += dt.carb; totalP += dt.protein; totalF += dt.fat; }
+    const bw = Math.round(burnDayTotal(d, wKg));
+    const hasMeal = list.length > 0;
+    const has = hasMeal || bw > 0;
+    if(hasMeal){ recDays++; totalK += dt.kcal; totalC += dt.carb; totalP += dt.protein; totalF += dt.fat; }
+    if(bw > 0) totalB += bw;
     const names = [];
     list.forEach(e => e.items.forEach(it => { if(names.indexOf(it.name) < 0) names.push(it.name); }));
-    if(showAll || has) rows.push({ d, dt, has, names });
+    if(showAll || has) rows.push({ d, dt, bw, hasMeal, has, names });
   });
   const avgK = recDays ? Math.round(totalK / recDays) : 0;
   const avgC = recDays ? Math.round(totalC / recDays) : 0;
@@ -1823,12 +1989,15 @@ function viewWeekly(){
   const tableRows = rows.map(r => {
     const dw = dow(r.d);
     const cls = 'wrow' + (r.d === today ? ' is-today' : '') + (r.has ? '' : ' none');
-    const menuTxt = r.has ? esc(r.names.join(' · ')) : '기록 없음';
-    return '<div class="' + cls + '"' + (r.has ? ' title="' + esc(r.names.join(', ')) + '"' : '') + '>' +
+    const menuTxt = r.hasMeal ? esc(r.names.join(' · ')) : (r.bw > 0 ? '운동만 기록' : '기록 없음');
+    const inTxt = r.hasMeal ? fmt(r.dt.kcal) : '—';
+    const outTxt = r.bw > 0 ? '-' + fmt(r.bw) : '—';
+    return '<div class="' + cls + '" data-wdate="' + r.d + '"' + (r.hasMeal ? ' title="' + esc(r.names.join(', ')) + '"' : '') + '>' +
       '<div class="wd"><b class="d' + dw + '">' + WEEK[dw] + '</b><span>' + mmdd(r.d) + '</span></div>' +
       '<div class="wm">' + menuTxt + '</div>' +
-      '<div class="wk">' + (r.has ? fmt(r.dt.kcal) + '<small> kcal</small>' : '—') + '</div></div>';
-  }).join('') + (rows.length ? '' : '<div class="wrow none"><div class="wd"><b>—</b></div><div class="wm">이 기간에 기록이 없어요</div><div class="wk">—</div></div>');
+      '<div class="wk">' + inTxt + '</div>' +
+      '<div class="wk burn">' + outTxt + '</div></div>';
+  }).join('') + (rows.length ? '' : '<div class="wrow none"><div class="wd"><b>—</b></div><div class="wm">이 기간에 기록이 없어요</div><div class="wk">—</div><div class="wk burn">—</div></div>');
 
   const series = weightSeries(ui.chart);
   const pts = series.pts;
@@ -1891,9 +2060,9 @@ function viewWeekly(){
       '<div class="card-head"><h3>' + tableTitle + '</h3></div>' +
       (n > 31 ? '<div class="wnote">' + n + '일 중 기록이 있는 날 ' + recDays + '일만 보여요</div>' : '') +
       '<div class="wtable">' +
-        '<div class="wrow hd"><span>' + (weekMode ? '요일' : '날짜') + '</span><span>먹은 메뉴</span><span>합계</span></div>' +
+        '<div class="wrow hd"><span>' + (weekMode ? '요일' : '날짜') + '</span><span>먹은 메뉴</span><span>섭취</span><span>소모</span></div>' +
         tableRows +
-        '<div class="wrow wfoot"><div class="wd"><b>합계</b></div><div class="wm">일평균 ' + fmt(avgK) + ' kcal <span>· 기록 ' + recDays + '일</span></div><div class="wk">' + fmt(totalK) + '<small> kcal</small></div></div>' +
+        '<div class="wrow wfoot"><div class="wd"><b>합계</b></div><div class="wm">일평균 ' + fmt(avgK) + ' kcal <span>· ' + recDays + '일</span></div><div class="wk">' + fmt(totalK) + '</div><div class="wk burn">' + (totalB > 0 ? '-' + fmt(totalB) : '—') + '</div></div>' +
       '</div>' +
     '</section>' +
     '<section class="card chart-card">' +
@@ -2051,13 +2220,592 @@ function viewHealth(){
 }
 
 /* ============================================================
+   칼로리소모 탭 — 운동 112종
+   출처: yuhonas/free-exercise-db (equipment='body only', category=strength/plyometrics/cardio)
+         근력 79 · 점프 23 · 유산소 10 = 112개 (stretching 79개 제외, 무술 종목 없음)
+   - MET: 2024 Adult Compendium of Physical Activities
+       02020 7.5 vigorous calisthenics · 02022 3.8 moderate · 02024 2.8 light · 02030 3.5 general(back exercises)
+       02032 6.0 circuit(body weight) · 02056 3.0 body weight resistance general · 02057 6.5 body weight resistance high intensity
+       유산소: 12050 9.3 running 6mph · 12110 13.0 running 9mph · 12260 13.3 uphill 6mph 5%
+               17080 6.0 hiking cross country · 17190 3.8 walking moderate pace · 15125 9.3 simulated boxing round
+   - lab: Nakagata et al., J Strength Cond Res 2022 실측값(66kg 기준)을 체중 비례(kg/66)로 환산 → '실측'
+       푸시업류 0.77 kcal/회 · 스쿼트류 0.50 kcal/회 에 자세별 강도 계수(lf)를 곱한다
+       (112종 안에 뒤꿈치 들기 운동은 없어 실측 표시는 푸시업류·스쿼트류에만 붙는다)
+   - 그 밖의 1회 소모(추정): 분당 kcal(MET*3.5*kg/200) × 1회 걸리는 초(sec)/60
+   - 분 입력: 분당 kcal × 분
+   ============================================================ */
+const BURN_EX = [
+  {id:'3_4_Sit-Up', ko:'3/4 윗몸일으키기', en:'3/4 Sit-Up', cat:'strength', m:'복부', lv:1, mode:'rep', met:3.8, sec:2.8},
+  {id:'V-Bar_Pullup', ko:'V바 풀업', en:'V-Bar Pullup', cat:'strength', m:'등', lv:1, mode:'rep', met:7.5, sec:4.5},
+  {id:'Frog_Sit-Ups', ko:'개구리 윗몸일으키기', en:'Frog Sit-Ups', cat:'strength', m:'복부', lv:2, mode:'rep', met:3.8, sec:2.8},
+  {id:'Gorilla_Chin_Crunch', ko:'고릴라 친 크런치', en:'Gorilla Chin/Crunch', cat:'strength', m:'복부', lv:2, mode:'rep', met:7.5, sec:4.5},
+  {id:'Cross-Body_Crunch', ko:'교차 크런치', en:'Cross-Body Crunch', cat:'strength', m:'복부', lv:1, mode:'rep', met:3.8, sec:2.2},
+  {id:'Natural_Glute_Ham_Raise', ko:'내추럴 글루트햄 레이즈', en:'Natural Glute Ham Raise', cat:'strength', m:'하체', lv:2, mode:'rep', met:7.5, sec:4.0},
+  {id:'Leg_Pull-In', ko:'누워 다리 당기기', en:'Leg Pull-In', cat:'strength', m:'복부', lv:1, mode:'rep', met:3.8, sec:2.8},
+  {id:'Push-Ups_With_Feet_Elevated', ko:'다리 높인 푸시업', en:'Push-Ups With Feet Elevated', cat:'strength', m:'가슴', lv:1, mode:'rep', met:3.8, lab:0.77, lf:1.05},
+  {id:'Close-Grip_Push-Up_off_of_a_Dumbbell', ko:'덤벨 좁은 손 푸시업', en:'Close-Grip Push-Up off of a Dumbbell', cat:'strength', m:'팔', lv:2, mode:'rep', met:3.8, lab:0.77, lf:1.0},
+  {id:'Dead_Bug', ko:'데드 버그', en:'Dead Bug', cat:'strength', m:'복부', lv:1, mode:'rep', met:2.8, sec:3.5},
+  {id:'Decline_Reverse_Crunch', ko:'디클라인 리버스 크런치', en:'Decline Reverse Crunch', cat:'strength', m:'복부', lv:1, mode:'rep', met:3.8, sec:3.0},
+  {id:'Decline_Oblique_Crunch', ko:'디클라인 옆구리 크런치', en:'Decline Oblique Crunch', cat:'strength', m:'복부', lv:1, mode:'rep', met:3.8, sec:2.8},
+  {id:'Decline_Crunch', ko:'디클라인 크런치', en:'Decline Crunch', cat:'strength', m:'복부', lv:2, mode:'rep', met:3.8, sec:2.5},
+  {id:'Decline_Push-Up', ko:'디클라인 푸시업', en:'Decline Push-Up', cat:'strength', m:'가슴', lv:1, mode:'rep', met:3.8, lab:0.77, lf:1.05},
+  {id:'Dips_-_Triceps_Version', ko:'딥스 (삼두)', en:'Dips - Triceps Version', cat:'strength', m:'팔', lv:1, mode:'rep', met:6.0, sec:3.5},
+  {id:'Russian_Twist', ko:'러시안 트위스트', en:'Russian Twist', cat:'strength', m:'복부', lv:2, mode:'rep', met:3.8, sec:2.5},
+  {id:'Reverse_Crunch', ko:'리버스 크런치', en:'Reverse Crunch', cat:'strength', m:'복부', lv:1, mode:'rep', met:3.8, sec:3.0},
+  {id:'Hanging_Leg_Raise', ko:'매달려 다리 올리기', en:'Hanging Leg Raise', cat:'strength', m:'복부', lv:3, mode:'rep', met:7.5, sec:3.5},
+  {id:'Wind_Sprints', ko:'매달려 번갈아 무릎 올리기', en:'Alternating Hanging Knee Raises', cat:'strength', m:'복부', lv:1, mode:'rep', met:6.0, sec:1.5},
+  {id:'Hanging_Pike', ko:'매달려 파이크', en:'Hanging Pike', cat:'strength', m:'복부', lv:3, mode:'rep', met:7.5, sec:4.0},
+  {id:'Bodyweight_Squat', ko:'맨몸 스쿼트', en:'Bodyweight Squat', cat:'strength', m:'하체', lv:1, mode:'rep', met:3.0, lab:0.5, lf:1.0},
+  {id:'Isometric_Neck_Exercise_-_Front_And_Back', ko:'목 앞뒤 등척성 운동', en:'Isometric Neck Exercise - Front And Back', cat:'strength', m:'목', lv:1, mode:'time', met:2.8},
+  {id:'Isometric_Neck_Exercise_-_Sides', ko:'목 옆 등척성 운동', en:'Isometric Neck Exercise - Sides', cat:'strength', m:'목', lv:1, mode:'time', met:2.8},
+  {id:'Bent-Knee_Hip_Raise', ko:'무릎 굽혀 골반 들기', en:'Bent-Knee Hip Raise', cat:'strength', m:'복부', lv:1, mode:'rep', met:3.8, sec:2.8},
+  {id:'Handstand_Push-Ups', ko:'물구나무 푸시업', en:'Handstand Push-Ups', cat:'strength', m:'어깨', lv:3, mode:'rep', met:7.5, sec:4.0},
+  {id:'Body_Tricep_Press', ko:'바 삼두 프레스', en:'Body Tricep Press', cat:'strength', m:'팔', lv:1, mode:'rep', met:3.8, sec:3.0},
+  {id:'Floor_Glute-Ham_Raise', ko:'바닥 글루트햄 레이즈', en:'Floor Glute-Ham Raise', cat:'strength', m:'하체', lv:2, mode:'rep', met:7.5, sec:4.0},
+  {id:'Oblique_Crunches_-_On_The_Floor', ko:'바닥 옆구리 크런치', en:'Oblique Crunches - On The Floor', cat:'strength', m:'복부', lv:1, mode:'rep', met:3.8, sec:2.2},
+  {id:'Bottoms_Up', ko:'바텀 업', en:'Bottoms Up', cat:'strength', m:'복부', lv:1, mode:'rep', met:3.8, sec:3.0},
+  {id:'Hyperextensions_With_No_Hyperextension_Bench', ko:'백 익스텐션 (평벤치)', en:'Hyperextensions With No Hyperextension Bench', cat:'strength', m:'등', lv:2, mode:'rep', met:3.5, sec:3.5},
+  {id:'Alternate_Heel_Touchers', ko:'번갈아 발뒤꿈치 터치', en:'Alternate Heel Touchers', cat:'strength', m:'복부', lv:1, mode:'rep', met:2.8, sec:1.8},
+  {id:'Flat_Bench_Leg_Pull-In', ko:'벤치 누워 다리 당기기', en:'Flat Bench Leg Pull-In', cat:'strength', m:'복부', lv:1, mode:'rep', met:3.8, sec:2.8},
+  {id:'Flat_Bench_Lying_Leg_Raise', ko:'벤치 누워 다리 올리기', en:'Flat Bench Lying Leg Raise', cat:'strength', m:'복부', lv:1, mode:'rep', met:3.8, sec:3.0},
+  {id:'Bench_Dips', ko:'벤치 딥스', en:'Bench Dips', cat:'strength', m:'팔', lv:1, mode:'rep', met:3.8, sec:3.2},
+  {id:'Seated_Flat_Bench_Leg_Pull-In', ko:'벤치 앉아 다리 당기기', en:'Seated Flat Bench Leg Pull-In', cat:'strength', m:'복부', lv:1, mode:'rep', met:3.8, sec:2.8},
+  {id:'Side_Jackknife', ko:'사이드 잭나이프', en:'Side Jackknife', cat:'strength', m:'복부', lv:1, mode:'rep', met:3.8, sec:3.0},
+  {id:'Side_Bridge', ko:'사이드 플랭크', en:'Side Bridge', cat:'strength', m:'복부', lv:1, mode:'time', met:2.8},
+  {id:'Push-Ups_-_Close_Triceps_Position', ko:'삼두 좁은 푸시업', en:'Push-Ups - Close Triceps Position', cat:'strength', m:'팔', lv:2, mode:'rep', met:3.8, lab:0.77, lf:1.05},
+  {id:'Leg_Lift', ko:'서서 다리 굽히기', en:'Leg Lift', cat:'strength', m:'하체', lv:1, mode:'rep', met:3.0, sec:2.5},
+  {id:'Standing_Towel_Triceps_Extension', ko:'수건 삼두 익스텐션', en:'Standing Towel Triceps Extension', cat:'strength', m:'팔', lv:1, mode:'rep', met:3.5, sec:3.0},
+  {id:'Step-up_with_Knee_Raise', ko:'스텝업 무릎 올리기', en:'Step-up with Knee Raise', cat:'strength', m:'하체', lv:1, mode:'rep', met:3.8, sec:3.0},
+  {id:'Spider_Crawl', ko:'스파이더 크롤', en:'Spider Crawl', cat:'strength', m:'복부', lv:1, mode:'rep', met:6.0, sec:1.6},
+  {id:'Isometric_Wipers', ko:'아이소메트릭 와이퍼', en:'Isometric Wipers', cat:'strength', m:'가슴', lv:1, mode:'rep', met:6.5, lab:0.77, lf:0.95},
+  {id:'Seated_Leg_Tucks', ko:'앉아 무릎 당기기', en:'Seated Leg Tucks', cat:'strength', m:'복부', lv:1, mode:'rep', met:3.8, sec:2.8},
+  {id:'Janda_Sit-Up', ko:'얀다 싯업', en:'Janda Sit-Up', cat:'strength', m:'복부', lv:1, mode:'rep', met:3.8, sec:4.5},
+  {id:'Scapular_Pull-Up', ko:'어깨뼈 풀업', en:'Scapular Pull-Up', cat:'strength', m:'등', lv:1, mode:'rep', met:3.0, sec:3.0},
+  {id:'Butt_Lift_Bridge', ko:'엉덩이 브릿지', en:'Butt Lift (Bridge)', cat:'strength', m:'하체', lv:1, mode:'rep', met:3.5, sec:3.0},
+  {id:'Glute_Kickback', ko:'엉덩이 킥백', en:'Glute Kickback', cat:'strength', m:'하체', lv:1, mode:'rep', met:3.0, sec:2.5},
+  {id:'Prone_Manual_Hamstring', ko:'엎드려 햄스트링 저항', en:'Prone Manual Hamstring', cat:'strength', m:'하체', lv:1, mode:'rep', met:3.8, sec:3.5},
+  {id:'Air_Bike', ko:'에어 바이크', en:'Air Bike', cat:'strength', m:'복부', lv:1, mode:'rep', met:3.8, sec:2.0},
+  {id:'Oblique_Crunches', ko:'옆구리 크런치', en:'Oblique Crunches', cat:'strength', m:'복부', lv:1, mode:'rep', met:3.8, sec:2.2},
+  {id:'Wide-Grip_Rear_Pull-Up', ko:'와이드 리어 풀업', en:'Wide-Grip Rear Pull-Up', cat:'strength', m:'등', lv:2, mode:'rep', met:7.5, sec:4.5},
+  {id:'Push-Up_Wide', ko:'와이드 푸시업', en:'Push-Up Wide', cat:'strength', m:'가슴', lv:1, mode:'rep', met:3.8, lab:0.77, lf:1.0},
+  {id:'Bodyweight_Walking_Lunge', ko:'워킹 런지', en:'Bodyweight Walking Lunge', cat:'strength', m:'하체', lv:1, mode:'rep', met:3.8, sec:3.5},
+  {id:'Sit-Up', ko:'윗몸일으키기', en:'Sit-Up', cat:'strength', m:'복부', lv:1, mode:'rep', met:3.8, sec:3.0},
+  {id:'Incline_Push-Up_Reverse_Grip', ko:'인클라인 리버스 푸시업', en:'Incline Push-Up Reverse Grip', cat:'strength', m:'가슴', lv:1, mode:'rep', met:3.0, lab:0.77, lf:0.8},
+  {id:'Incline_Push-Up_Medium', ko:'인클라인 미디엄 푸시업', en:'Incline Push-Up Medium', cat:'strength', m:'가슴', lv:1, mode:'rep', met:3.0, lab:0.77, lf:0.8},
+  {id:'Incline_Push-Up_Wide', ko:'인클라인 와이드 푸시업', en:'Incline Push-Up Wide', cat:'strength', m:'가슴', lv:1, mode:'rep', met:3.0, lab:0.77, lf:0.8},
+  {id:'Incline_Push-Up_Close-Grip', ko:'인클라인 좁은 푸시업', en:'Incline Push-Up Close-Grip', cat:'strength', m:'팔', lv:1, mode:'rep', met:3.0, lab:0.77, lf:0.8},
+  {id:'Incline_Push-Up', ko:'인클라인 푸시업', en:'Incline Push-Up', cat:'strength', m:'가슴', lv:1, mode:'rep', met:3.0, lab:0.77, lf:0.8},
+  {id:'Jackknife_Sit-Up', ko:'잭나이프 윗몸일으키기', en:'Jackknife Sit-Up', cat:'strength', m:'복부', lv:1, mode:'rep', met:3.8, sec:3.0},
+  {id:'Freehand_Jump_Squat', ko:'점프 스쿼트', en:'Freehand Jump Squat', cat:'strength', m:'하체', lv:2, mode:'rep', met:6.5, lab:0.5, lf:1.2},
+  {id:'Pushups_Close_and_Wide_Hand_Positions', ko:'좁게·넓게 푸시업', en:'Pushups (Close and Wide Hand Positions)', cat:'strength', m:'가슴', lv:1, mode:'rep', met:3.8, lab:0.77, lf:1.0},
+  {id:'Chin-Up', ko:'친업', en:'Chin-Up', cat:'strength', m:'등', lv:1, mode:'rep', met:7.5, sec:4.5},
+  {id:'Cocoons', ko:'코쿤 크런치', en:'Cocoons', cat:'strength', m:'복부', lv:1, mode:'rep', met:3.8, sec:3.0},
+  {id:'Crunches', ko:'크런치', en:'Crunches', cat:'strength', m:'복부', lv:1, mode:'rep', met:2.8, sec:2.2},
+  {id:'Clock_Push-Up', ko:'클록 푸시업', en:'Clock Push-Up', cat:'strength', m:'가슴', lv:2, mode:'rep', met:6.5, lab:0.77, lf:1.15},
+  {id:'Tuck_Crunch', ko:'턱 크런치', en:'Tuck Crunch', cat:'strength', m:'복부', lv:1, mode:'rep', met:3.8, sec:2.8},
+  {id:'Crunch_-_Hands_Overhead', ko:'팔 올린 크런치', en:'Crunch - Hands Overhead', cat:'strength', m:'복부', lv:1, mode:'rep', met:3.8, sec:2.5},
+  {id:'Elbow_to_Knee', ko:'팔꿈치 무릎 터치', en:'Elbow to Knee', cat:'strength', m:'복부', lv:1, mode:'rep', met:3.8, sec:2.5},
+  {id:'Pushups', ko:'푸시업', en:'Pushups', cat:'strength', m:'가슴', lv:1, mode:'rep', met:3.8, lab:0.77, lf:1.0},
+  {id:'Push_Up_to_Side_Plank', ko:'푸시업 사이드 플랭크', en:'Push Up to Side Plank', cat:'strength', m:'가슴', lv:1, mode:'rep', met:3.8, lab:0.77, lf:1.05},
+  {id:'Pullups', ko:'풀업', en:'Pullups', cat:'strength', m:'등', lv:1, mode:'rep', met:7.5, sec:4.5},
+  {id:'Plank', ko:'플랭크', en:'Plank', cat:'strength', m:'복부', lv:1, mode:'time', met:2.8},
+  {id:'Body-Up', ko:'플랭크 업다운', en:'Body-Up', cat:'strength', m:'팔', lv:2, mode:'rep', met:3.8, sec:3.2},
+  {id:'Butt-Ups', ko:'플랭크 엉덩이 올리기', en:'Butt-Ups', cat:'strength', m:'복부', lv:1, mode:'rep', met:3.8, sec:3.0},
+  {id:'Flutter_Kicks', ko:'플러터 킥', en:'Flutter Kicks', cat:'strength', m:'복부', lv:1, mode:'time', met:3.8},
+  {id:'Single_Leg_Glute_Bridge', ko:'한 다리 브릿지', en:'Single Leg Glute Bridge', cat:'strength', m:'하체', lv:1, mode:'rep', met:3.5, sec:3.0},
+  {id:'Single-Arm_Push-Up', ko:'한 팔 푸시업', en:'Single-Arm Push-Up', cat:'strength', m:'가슴', lv:2, mode:'rep', met:6.5, lab:0.77, lf:1.2},
+  {id:'Linear_3-Part_Start_Technique', ko:'3단계 스타트 드릴', en:'Linear 3-Part Start Technique', cat:'plyometrics', m:'하체', lv:1, mode:'rep', met:6.0, sec:2.0},
+  {id:'Isometric_Chest_Squeezes', ko:'가슴 등척성 압박', en:'Isometric Chest Squeezes', cat:'plyometrics', m:'가슴', lv:1, mode:'time', met:3.0},
+  {id:'Scissors_Jump', ko:'가위 점프', en:'Scissors Jump', cat:'plyometrics', m:'하체', lv:1, mode:'rep', met:7.5, sec:2.5},
+  {id:'Frog_Hops', ko:'개구리 점프', en:'Frog Hops', cat:'plyometrics', m:'하체', lv:2, mode:'rep', met:7.5, sec:2.5},
+  {id:'Rocket_Jump', ko:'로켓 점프', en:'Rocket Jump', cat:'plyometrics', m:'하체', lv:1, mode:'rep', met:7.5, sec:2.5},
+  {id:'Mountain_Climbers', ko:'마운틴 클라이머', en:'Mountain Climbers', cat:'plyometrics', m:'하체', lv:1, mode:'rep', met:7.5, sec:1.2},
+  {id:'Kneeling_Arm_Drill', ko:'무릎 꿇고 팔 스윙', en:'Kneeling Arm Drill', cat:'plyometrics', m:'어깨', lv:1, mode:'rep', met:3.5, sec:0.6},
+  {id:'Knee_Tuck_Jump', ko:'무릎 당겨 점프', en:'Knee Tuck Jump', cat:'plyometrics', m:'하체', lv:1, mode:'rep', met:7.5, sec:2.0},
+  {id:'Moving_Claw_Series', ko:'무빙 클로 드릴', en:'Moving Claw Series', cat:'plyometrics', m:'하체', lv:1, mode:'rep', met:7.5, sec:0.8},
+  {id:'Alternate_Leg_Diagonal_Bound', ko:'번갈아 대각선 다리 점프', en:'Alternate Leg Diagonal Bound', cat:'plyometrics', m:'하체', lv:1, mode:'rep', met:7.5, sec:2.5},
+  {id:'Split_Squats', ko:'번갈아 스플릿 점프', en:'Alternating Split Squat Jumps', cat:'plyometrics', m:'하체', lv:2, mode:'rep', met:7.5, sec:2.5},
+  {id:'Bench_Jump', ko:'벤치 점프', en:'Bench Jump', cat:'plyometrics', m:'하체', lv:2, mode:'rep', met:7.5, sec:2.5},
+  {id:'Linear_Acceleration_Wall_Drill', ko:'벽 짚고 가속 드릴', en:'Linear Acceleration Wall Drill', cat:'plyometrics', m:'하체', lv:1, mode:'rep', met:7.5, sec:0.8},
+  {id:'Fast_Skipping', ko:'빠른 스킵', en:'Fast Skipping', cat:'plyometrics', m:'하체', lv:1, mode:'rep', met:7.5, sec:0.8},
+  {id:'Star_Jump', ko:'스타 점프', en:'Star Jump', cat:'plyometrics', m:'하체', lv:1, mode:'rep', met:7.5, sec:2.0},
+  {id:'Split_Jump', ko:'스플릿 점프', en:'Split Jump', cat:'plyometrics', m:'하체', lv:1, mode:'rep', met:7.5, sec:2.5},
+  {id:'Double_Leg_Butt_Kick', ko:'양발 힐킥 점프', en:'Double Leg Butt Kick', cat:'plyometrics', m:'하체', lv:1, mode:'rep', met:7.5, sec:2.5},
+  {id:'Side_Standing_Long_Jump', ko:'옆으로 멀리뛰기', en:'Side Standing Long Jump', cat:'plyometrics', m:'하체', lv:1, mode:'rep', met:7.5, sec:2.5},
+  {id:'Lateral_Bound', ko:'옆으로 점프', en:'Lateral Bound', cat:'plyometrics', m:'하체', lv:1, mode:'rep', met:7.5, sec:2.5},
+  {id:'Standing_Long_Jump', ko:'제자리 멀리뛰기', en:'Standing Long Jump', cat:'plyometrics', m:'하체', lv:1, mode:'rep', met:7.5, sec:2.5},
+  {id:'Carioca_Quick_Step', ko:'카리오카 퀵 스텝', en:'Carioca Quick Step', cat:'plyometrics', m:'하체', lv:1, mode:'rep', met:6.0, sec:1.0},
+  {id:'Plyo_Push-up', ko:'플라이오 푸시업', en:'Plyo Push-up', cat:'plyometrics', m:'가슴', lv:1, mode:'rep', met:7.5, lab:0.77, lf:1.2},
+  {id:'Single_Leg_Butt_Kick', ko:'한 발 힐킥 점프', en:'Single Leg Butt Kick', cat:'plyometrics', m:'하체', lv:1, mode:'rep', met:7.5, sec:2.5},
+  {id:'Butt_Kicks', ko:'버트 킥', en:'Butt Kicks', cat:'cardio', m:'하체', lv:1, mode:'rep', met:7.5, sec:0.8},
+  {id:'Burpees', ko:'버피 테스트', en:'Burpees', cat:'cardio', m:'전신', lv:2, mode:'rep', met:7.5, sec:5.0},
+  {id:'Shadow_Boxing', ko:'섀도 복싱', en:'Shadow Boxing', cat:'cardio', m:'전신', lv:1, mode:'time', met:9.3},
+  {id:'Walking_Outdoor', ko:'야외 걷기', en:'Walking, Outdoor', cat:'cardio', m:'유산소', lv:1, mode:'time', met:3.8},
+  {id:'Running_Outdoor', ko:'야외 달리기', en:'Running, Outdoor', cat:'cardio', m:'유산소', lv:1, mode:'time', met:9.3},
+  {id:'Hill_Sprints', ko:'언덕 전력질주', en:'Hill Sprints', cat:'cardio', m:'하체', lv:2, mode:'rep', met:13.3, sec:12.0},
+  {id:'Sprints', ko:'전력질주', en:'Sprints', cat:'cardio', m:'하체', lv:2, mode:'rep', met:13.0, sec:8.0},
+  {id:'Jumping_Jacks', ko:'점핑 잭', en:'Jumping Jacks', cat:'cardio', m:'전신', lv:1, mode:'rep', met:7.5, sec:1.2},
+  {id:'Trail_Running_Walking', ko:'트레일 러닝·워킹', en:'Trail Running/Walking', cat:'cardio', m:'유산소', lv:1, mode:'time', met:6.0},
+  {id:'High_Knees', ko:'하이 니', en:'High Knees', cat:'cardio', m:'하체', lv:1, mode:'rep', met:7.5, sec:0.8},
+];
+const BURN_BY_ID = {};
+BURN_EX.forEach(function(e){ BURN_BY_ID[e.id] = e; });
+const BURN_CAT_LABEL = { strength: '근력', plyometrics: '점프', cardio: '유산소' };
+const BURN_CAT_CLS = { strength: 'st', plyometrics: 'pl', cardio: 'ca' };
+const BURN_LV = ['', '초급', '중급', '고급'];
+const BURN_QUICK = { rep: [10, 20, 30, 50], min: [5, 10, 20, 30] };
+
+function burnKgStr(kg){ const r = Math.round(kg * 10) / 10; return (r % 1 === 0) ? String(r) : r.toFixed(1); }
+function burnUnits(mode){ return mode === 'min' ? '분' : '회'; }
+/* 기준 체중: 계산기 몸무게 → 가장 최근 몸무게 기록 → 70 kg(기본값) */
+function burnWeight(){
+  const cw = parseFloat(calc.weight);
+  if(isFinite(cw) && cw >= 20 && cw <= 300) return { kg: Math.round(cw * 10) / 10, src: 'calc' };
+  const ws = state.weights || {};
+  const dates = Object.keys(ws).filter(function(d){ return typeof ws[d] === 'number' && ws[d] >= 20 && ws[d] <= 300; }).sort();
+  if(dates.length) return { kg: ws[dates[dates.length - 1]], src: 'record' };
+  return { kg: 70, src: 'default' };
+}
+function burnPerMin(ex, kg){ return ex.met * 3.5 * kg / 200; }
+function burnPerRep(ex, kg){
+  if(!ex || ex.mode !== 'rep') return 0;
+  if(ex.lab) return ex.lab * (kg / 66) * (ex.lf || 1);
+  return burnPerMin(ex, kg) * (ex.sec || 0) / 60;
+}
+function burnCalc(ex, mode, value, kg){
+  const v = Math.max(0, num(value));
+  if(mode === 'min') return burnPerMin(ex, kg) * v;
+  return burnPerRep(ex, kg) * v;
+}
+/* 기록된 운동의 kcal — 지금 기준 체중으로 다시 계산(운동을 못 찾으면 저장된 kcal 사용) */
+function burnWkKcal(w, kg){
+  const ex = BURN_BY_ID[w.exId];
+  if(ex) return burnCalc(ex, w.mode, w.value, kg);
+  return num(w.kcal);
+}
+function burnDayList(date){
+  return state.workouts && Array.isArray(state.workouts[date]) ? state.workouts[date].slice() : [];
+}
+function burnDayTotal(date, kg){
+  let raw = 0;
+  for(const w of (state.workouts && state.workouts[date]) || []) raw += burnWkKcal(w, kg);
+  return raw;
+}
+
+/* ---------- 오늘 한 운동 카드 ---------- */
+function burnLogCardHtml(w, kg){
+  const ex = BURN_BY_ID[w.exId];
+  const kcal = Math.round(burnWkKcal(w, kg));
+  const how = (Math.round(num(w.value) * 10) / 10) + burnUnits(w.mode);
+  let basis = '';
+  let badge = '';
+  if(w.mode === 'min'){
+    basis = '분당 ' + (ex ? burnPerMin(ex, kg) : num(w.met)).toFixed(1) + ' kcal';
+  } else if(ex){
+    basis = '1회 ' + burnPerRep(ex, kg).toFixed(2) + ' kcal';
+    badge = ' <em class="bbadge ' + (ex.lab ? 'lab' : 'est') + '">' + (ex.lab ? '실측' : '추정') + '</em>';
+  }
+  const catTag = ex ? '<span class="btag cat-' + BURN_CAT_CLS[ex.cat] + '">' + BURN_CAT_LABEL[ex.cat] + '</span>' : '';
+  const mTag = (ex && ex.m !== BURN_CAT_LABEL[ex.cat]) ? '<span class="btag">' + esc(ex.m) + '</span>' : '';
+  return '<article class="wk-card" data-id="' + esc(w.id) + '">' +
+    '<div class="wk-top">' +
+      '<div class="wk-l"><span class="wk-name">' + esc(w.name) + '</span><span class="wk-how">' + how + ' · ' + basis + badge + '</span></div>' +
+      '<div class="wk-kcal">' + fmt(kcal) + '<small>kcal</small></div>' +
+    '</div>' +
+    '<div class="wk-foot">' +
+      '<div class="wk-tags">' + catTag + mTag + '</div>' +
+      '<span class="wk-acts">' +
+        '<button type="button" data-act="burn-edit" data-id="' + esc(w.id) + '" aria-label="' + esc(w.name) + ' 수정">' + IC.edit + '수정</button>' +
+        '<button type="button" class="del" data-act="burn-del" data-id="' + esc(w.id) + '" aria-label="' + esc(w.name) + ' 삭제">' + IC.trash + '삭제</button>' +
+      '</span>' +
+    '</div>' +
+  '</article>';
+}
+
+/* ---------- 운동 목록(검색·분류) ---------- */
+function burnFiltered(){
+  const cat = ui.burnCat || 'all';
+  const toks = String(ui.burnQ || '').trim().toLowerCase().split(/\s+/).filter(Boolean);
+  return BURN_EX.filter(function(e){
+    if(cat !== 'all' && e.cat !== cat) return false;
+    if(!toks.length) return true;
+    const hay = (e.ko + ' ' + e.en + ' ' + e.m + ' ' + BURN_CAT_LABEL[e.cat] + ' ' + BURN_LV[e.lv] + ' ' + e.id).toLowerCase();
+    for(const t of toks){ if(hay.indexOf(t) < 0) return false; }
+    return true;
+  });
+}
+function burnCountText(){
+  const n = burnFiltered().length;
+  if((ui.burnCat || 'all') === 'all' && !String(ui.burnQ || '').trim()) return '전체 ' + BURN_EX.length + '개';
+  return '검색 결과 ' + n + '개';
+}
+function burnTagHtml(ex){
+  const cat = BURN_CAT_LABEL[ex.cat];
+  return '<span class="btag cat-' + BURN_CAT_CLS[ex.cat] + '">' + cat + '</span>' +
+    (ex.m !== cat ? '<span class="btag">' + esc(ex.m) + '</span>' : '') +
+    '<span class="btag">' + BURN_LV[ex.lv] + '</span>';
+}
+function burnExCardHtml(ex, kg){
+  const perMin = burnPerMin(ex, kg);
+  const kRep = ex.mode === 'rep'
+    ? '<span class="ex-k">1회 <b>' + burnPerRep(ex, kg).toFixed(2) + '</b> kcal<em class="bbadge ' + (ex.lab ? 'lab' : 'est') + '">' + (ex.lab ? '실측' : '추정') + '</em></span>'
+    : '';
+  return '<button type="button" class="ex-card" data-act="burn-add" data-ex="' + esc(ex.id) + '" aria-label="' + esc(ex.ko) + ' 추가">' +
+    '<span class="ex-main">' +
+      '<span class="ex-name">' + esc(ex.ko) + '</span>' +
+      '<span class="ex-tags">' + burnTagHtml(ex) + '</span>' +
+    '</span>' +
+    '<span class="ex-side">' +
+      '<span class="ex-k">분당 <b>' + perMin.toFixed(1) + '</b> kcal</span>' +
+      kRep +
+      '<span class="ex-plus">' + IC.plusS + '추가</span>' +
+    '</span>' +
+  '</button>';
+}
+function burnCatHtml(){
+  const list = burnFiltered();
+  if(!list.length){
+    return '<div class="empty"><div class="eic">' + IC.search + '</div><p>찾는 운동이 없어요</p><span>다른 운동 이름이나 부위로 검색해 보세요</span></div>';
+  }
+  const kg = burnWeight().kg;
+  return list.map(function(ex){ return burnExCardHtml(ex, kg); }).join('');
+}
+function burnPillHtml(){
+  const cur = ui.burnCat || 'all';
+  const counts = { all: BURN_EX.length, strength: 0, plyometrics: 0, cardio: 0 };
+  BURN_EX.forEach(function(e){ counts[e.cat]++; });
+  const items = [['all', '전체'], ['strength', '근력'], ['plyometrics', '점프'], ['cardio', '유산소']];
+  return '<div class="bpills" role="group" aria-label="운동 분류">' + items.map(function(it){
+    const on = cur === it[0];
+    return '<button type="button" class="bpil' + (on ? ' on' : '') + '" data-act="burn-cat" data-cat="' + it[0] + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + it[1] + ' <em>' + counts[it[0]] + '</em></button>';
+  }).join('') + '</div>';
+}
+function renderBurnCat(){
+  const box = $('#burnCat'); if(box) box.innerHTML = burnCatHtml();
+  const cnt = $('#burnCount'); if(cnt) cnt.textContent = burnCountText();
+  $$('.bpil[data-cat]').forEach(function(b){ b.classList.toggle('on', b.dataset.cat === (ui.burnCat || 'all')); });
+}
+function onBurnInput(e){
+  if(!e.target || e.target.id !== 'burnSearch') return;
+  ui.burnQ = e.target.value;
+  renderBurnCat();
+}
+
+/* ---------- 칼로리소모 탭 화면 ---------- */
+function burnPeriodRange(period, anchor){
+  if(period === 'day') return { start: anchor, end: anchor, label: dateKo(anchor) };
+  if(period === 'week'){
+    const dw = dow(anchor);
+    const monOff = dw === 0 ? -6 : 1 - dw;
+    const s = addDays(anchor, monOff), e = addDays(s, 6);
+    return { start: s, end: e, label: dotDate(s) + ' ~ ' + dotDate(e) };
+  }
+  if(period === 'month'){
+    const p = anchor.split('-'), y = +p[0], m = +p[1];
+    const last = new Date(y, m, 0).getDate();
+    const mm = String(m).padStart(2, '0');
+    return { start: y + '-' + mm + '-01', end: y + '-' + mm + '-' + String(last).padStart(2, '0'), label: y + '년 ' + m + '월' };
+  }
+  const y = +anchor.slice(0, 4);
+  return { start: y + '-01-01', end: y + '-12-31', label: y + '년' };
+}
+function burnShiftAnchor(period, anchor, dir){
+  if(period === 'day') return addDays(anchor, dir);
+  if(period === 'week') return addDays(anchor, dir * 7);
+  if(period === 'month'){
+    const p = anchor.split('-'), dt = new Date(+p[0], +p[1] - 1 + dir, 1);
+    return dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-01';
+  }
+  return (+anchor.slice(0, 4) + dir) + '-01-01';
+}
+function burnStatsHtml(kg){
+  const period = ui.burnPeriod || 'day';
+  const anchor = ui.burnStatDate || ui.date || todayStr();
+  const rg = burnPeriodRange(period, anchor);
+  const today = todayStr();
+  const isNow = today >= rg.start && today <= rg.end;
+  const nowLabel = { day: '오늘', week: '이번 주', month: '이번 달', year: '올해' }[period];
+
+  const agg = {};
+  let totalK = 0;
+  const workouts = state.workouts || {};
+  Object.keys(workouts).forEach(function(ds){
+    if(ds < rg.start || ds > rg.end) return;
+    const arr = Array.isArray(workouts[ds]) ? workouts[ds] : [];
+    arr.forEach(function(w){
+      const mode = w.mode === 'min' ? 'min' : 'rep';
+      const key = (w.exId || w.name) + '|' + mode;
+      const kcal = burnWkKcal(w, kg);
+      if(!agg[key]) agg[key] = { name: w.name, mode: mode, value: 0, kcal: 0 };
+      agg[key].value += num(w.value);
+      agg[key].kcal += kcal;
+      totalK += kcal;
+    });
+  });
+  const rows = Object.keys(agg).map(function(k){ return agg[k]; }).sort(function(a, b){ return b.kcal - a.kcal || b.value - a.value; });
+  const totalRound = Math.round(totalK);
+
+  const pTabs = [['day', '일간'], ['week', '주간'], ['month', '월간'], ['year', '년간']].map(function(it){
+    const on = period === it[0];
+    return '<button type="button" class="' + (on ? 'on' : '') + '" data-act="burn-period" data-period="' + it[0] + '">' + it[1] + '</button>';
+  }).join('');
+
+  const bodyRows = rows.length
+    ? rows.map(function(r){
+        const u = r.mode === 'min' ? '분' : '회';
+        return '<div class="bst-row">' +
+          '<div class="bst-name">' + esc(r.name) + '</div>' +
+          '<div class="bst-val">' + fmt(Math.round(r.value)) + u + '</div>' +
+          '<div class="bst-kcal">' + fmt(Math.round(r.kcal)) + '<small> kcal</small></div>' +
+        '</div>';
+      }).join('')
+    : '<div class="bst-empty">이 기간에 기록된 운동이 없어요</div>';
+
+  return '<div class="bp-tabs" role="tablist" aria-label="통계 기간">' + pTabs + '</div>' +
+    '<div class="datenav">' +
+      '<button class="navbtn" data-act="burn-st-prev" aria-label="이전 기간">' + IC.left + '</button>' +
+      '<div class="label">' + rg.label + '</div>' +
+      '<button class="navbtn" data-act="burn-st-next" aria-label="다음 기간">' + IC.right + '</button>' +
+      '<button class="pill' + (isNow ? ' quiet' : '') + '" data-act="burn-st-now">' + nowLabel + '</button>' +
+    '</div>' +
+    '<section class="card bst-card">' +
+      '<div class="bst-row hd"><span>종목</span><span>누적</span><span>소모</span></div>' +
+      bodyRows +
+      '<div class="bst-row tot">' +
+        '<div class="bst-name">총 칼로리 합계</div>' +
+        '<div class="bst-val">' + rows.length + '종</div>' +
+        '<div class="bst-kcal">' + fmt(totalRound) + '<small> kcal</small></div>' +
+      '</div>' +
+    '</section>';
+}
+function viewBurn(){
+  const sub = ui.burnSubTab || 'log';
+  const d = ui.date, isToday = d === todayStr();
+  const wt = burnWeight(), kg = wt.kg;
+  const subSeg = '<div class="bsub-seg" role="tablist" aria-label="칼로리소모 보기">' +
+    '<button type="button" class="' + (sub === 'log' ? 'on' : '') + '" data-act="burn-sub" data-sub="log">기록</button>' +
+    '<button type="button" class="' + (sub === 'stats' ? 'on' : '') + '" data-act="burn-sub" data-sub="stats">통계</button>' +
+  '</div>';
+
+  if(sub === 'stats'){
+    return subSeg + burnStatsHtml(kg);
+  }
+
+  const list = burnDayList(d);
+  const total = burnDayTotal(d, kg);
+  const logHtml = list.length
+    ? list.map(function(w){ return burnLogCardHtml(w, kg); }).join('')
+    : '<div class="empty"><div class="eic">' + IC.flame + '</div><p>아직 기록한 운동이 없어요</p><span>' + (isToday ? '오늘' : '이 날') + ' 한 운동을 아래 목록에서<br>골라 추가해 보세요</span></div>';
+  const noteHtml = wt.src === 'default'
+    ? '<div class="burn-note" id="burnNote">기본 체중 70 kg으로 계산하고 있어요. 계산기나 통계에 몸무게를 넣으면 내 체중으로 바뀌어요.</div>'
+    : '';
+  return '<div class="datenav">' +
+      '<button class="navbtn" data-nav="today-prev" aria-label="이전 날">' + IC.left + '</button>' +
+      '<div class="label">' + dateKo(d) + '</div>' +
+      '<button class="navbtn" data-nav="today-next" aria-label="다음 날">' + IC.right + '</button>' +
+      '<button class="pill' + (isToday ? ' quiet' : '') + '" data-nav="today-go">오늘</button>' +
+    '</div>' +
+    subSeg +
+    '<section class="card burn-sum" id="burnSum">' +
+      '<div class="burn-top"><div>' +
+        '<div class="eyebrow">' + (isToday ? '오늘 소모한 칼로리' : '이 날 소모한 칼로리') + '</div>' +
+        '<div class="burn-big"><b id="burnTotal">' + fmt(total) + '</b><span>kcal</span></div>' +
+      '</div><div class="burn-ic" aria-hidden="true">' + IC.flame + '</div></div>' +
+      '<div class="burn-sub" id="burnSub">기준 체중 ' + burnKgStr(kg) + ' kg · ' + list.length + '건 기록</div>' +
+      noteHtml +
+    '</section>' +
+    '<div class="sec-head"><h2>' + (isToday ? '오늘 한 운동' : '이 날 한 운동') + '</h2><span class="cnt" id="burnLogCnt">' + (list.length ? '기록 ' + list.length + '개' : '') + '</span></div>' +
+    '<div class="burn-list" id="burnLog">' + logHtml + '</div>' +
+    '<div class="sec-head burn-sec2"><h2>운동 추가</h2><span class="cnt" id="burnCount">' + burnCountText() + '</span></div>' +
+    '<div class="burn-tools">' + burnPillHtml() +
+      '<div class="search">' + IC.search + '<input id="burnSearch" type="search" autocomplete="off" placeholder="운동명 · 부위 검색" value="' + esc(ui.burnQ || '') + '" aria-label="운동 검색"></div>' +
+    '</div>' +
+    '<div id="burnCat">' + burnCatHtml() + '</div>';
+}
+
+/* ---------- 운동 추가·수정 시트 ---------- */
+function burnQuickHtml(){
+  const bs = ui.burnSheet, cur = Math.max(0, num(bs.value));
+  return BURN_QUICK[bs.mode].map(function(q){
+    return '<button type="button" data-bs-quick="' + q + '" class="' + (cur === q ? 'on' : '') + '">' + q + burnUnits(bs.mode) + '</button>';
+  }).join('');
+}
+function burnSheetHtml(){
+  const bs = ui.burnSheet, ex = BURN_BY_ID[bs.exId], wt = burnWeight(), isEdit = !!bs.editId;
+  const isRep = ex.mode === 'rep';
+  const seg = isRep
+    ? '<div class="bs-seg" id="bsSeg" role="group" aria-label="입력 단위">' +
+        '<button type="button" data-bs-mode="rep" class="' + (bs.mode === 'rep' ? 'on' : '') + '" aria-pressed="' + (bs.mode === 'rep' ? 'true' : 'false') + '">횟수</button>' +
+        '<button type="button" data-bs-mode="min" class="' + (bs.mode === 'min' ? 'on' : '') + '" aria-pressed="' + (bs.mode === 'min' ? 'true' : 'false') + '">분</button>' +
+      '</div>'
+    : '';
+  const repLine = isRep
+    ? '<b>1회 ' + burnPerRep(ex, wt.kg).toFixed(2) + ' kcal <em class="bbadge ' + (ex.lab ? 'lab' : 'est') + '">' + (ex.lab ? '실측' : '추정') + '</em></b>'
+    : '';
+  return '<div class="sheet-grip"></div>' +
+    '<div class="sheet-head"><div><h2>' + (isEdit ? '운동 기록 수정' : '운동 추가') + '</h2><div class="sub">' + dateKo(ui.date) + ' · 기준 체중 ' + burnKgStr(wt.kg) + ' kg</div></div><button class="xbtn" type="button" data-burn-close aria-label="닫기">' + IC.x + '</button></div>' +
+    '<div class="sheet-body">' +
+      '<div class="bs-ex"><div class="bs-ex-l">' +
+          '<div class="bs-ex-name">' + esc(ex.ko) + '<small>' + esc(ex.en) + '</small></div>' +
+          '<div class="ex-tags">' + burnTagHtml(ex) + '</div>' +
+        '</div>' +
+        '<div class="bs-ex-r"><b>분당 ' + burnPerMin(ex, wt.kg).toFixed(1) + ' kcal</b>' + repLine + '</div>' +
+      '</div>' + seg +
+      '<div class="bs-quick" id="bsQuick">' + burnQuickHtml() + '</div>' +
+      '<label class="bs-fld" for="burnValue"><span id="bsUnitLab">' + (bs.mode === 'min' ? '시간' : '횟수') + '</span>' +
+        '<div class="bs-in"><input id="burnValue" type="number" inputmode="numeric" min="1" step="1" value="' + esc(String(bs.value)) + '" aria-label="' + (bs.mode === 'min' ? '시간(분)' : '횟수(회)') + '"><em id="bsUnit">' + burnUnits(bs.mode) + '</em></div>' +
+      '</label>' +
+      '<div class="bs-prev"><div class="pl">예상 소모<div class="psub" id="bsBase"></div></div><div class="pr"><b id="bsKcal">0</b><span>kcal</span></div></div>' +
+    '</div>' +
+    '<div class="sheet-foot"><button class="btn btn-cancel" type="button" data-burn-close>취소</button><button class="btn btn-save" type="button" id="burnSave">' + (isEdit ? '수정 저장' : '추가하기') + '</button></div>';
+}
+function paintBurnSheet(){
+  const bs = ui.burnSheet; if(!bs) return;
+  const ex = BURN_BY_ID[bs.exId]; if(!ex) return;
+  const wt = burnWeight(), raw = Math.max(0, num(bs.value));
+  const kEl = $('#bsKcal'); if(kEl) kEl.textContent = fmt(burnCalc(ex, bs.mode, raw, wt.kg));
+  const sub = $('#bsBase');
+  if(sub){
+    sub.textContent = bs.mode === 'rep'
+      ? '체중 ' + burnKgStr(wt.kg) + ' kg · 1회 ' + burnPerRep(ex, wt.kg).toFixed(2) + ' kcal · ' + (ex.lab ? '실측' : '추정')
+      : '체중 ' + burnKgStr(wt.kg) + ' kg · 분당 ' + burnPerMin(ex, wt.kg).toFixed(1) + ' kcal';
+  }
+  $$('#bsQuick [data-bs-quick]').forEach(function(b){ b.classList.toggle('on', num(b.dataset.bsQuick) === raw); });
+}
+function syncBurnSheet(){
+  const bs = ui.burnSheet; if(!bs) return;
+  const ex = BURN_BY_ID[bs.exId]; if(!ex) return;
+  $$('#bsSeg [data-bs-mode]').forEach(function(b){
+    const on = b.dataset.bsMode === bs.mode;
+    b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+  const q = $('#bsQuick'); if(q) q.innerHTML = burnQuickHtml();
+  const lab = $('#bsUnitLab'); if(lab) lab.textContent = bs.mode === 'min' ? '시간' : '횟수';
+  const unit = $('#bsUnit'); if(unit) unit.textContent = burnUnits(bs.mode);
+  const inp = $('#burnValue');
+  if(inp){ inp.value = bs.value; inp.setAttribute('aria-label', bs.mode === 'min' ? '시간(분)' : '횟수(회)'); }
+  paintBurnSheet();
+}
+function openBurnSheet(exId, editId){
+  const ex = BURN_BY_ID[exId]; if(!ex) return;
+  let mode = ex.mode === 'time' ? 'min' : 'rep';
+  let value = 10;
+  if(editId){
+    const w = (state.workouts[ui.date] || []).find(function(x){ return x.id === editId; });
+    if(!w) return;
+    mode = w.mode === 'min' ? 'min' : 'rep';
+    value = w.value;
+  }
+  ui.burnSheet = { exId: exId, editId: editId || null, mode: mode, value: value };
+  showSheet(burnSheetHtml());
+  paintBurnSheet();
+}
+function onBurnSheetClick(e){
+  const bs = ui.burnSheet; if(!bs) return;
+  if(e.target.closest('[data-burn-close]')){ closeSheet(); return; }
+  const q = e.target.closest('[data-bs-quick]');
+  if(q){
+    bs.value = +q.dataset.bsQuick;
+    const inp = $('#burnValue'); if(inp) inp.value = bs.value;
+    paintBurnSheet();
+    return;
+  }
+  const m = e.target.closest('[data-bs-mode]');
+  if(m){
+    const nm = m.dataset.bsMode === 'min' ? 'min' : 'rep';
+    const ex = BURN_BY_ID[bs.exId];
+    if(ex && ex.mode === 'rep' && nm !== bs.mode){
+      bs.mode = nm;
+      bs.value = 10;
+      syncBurnSheet();
+    }
+    return;
+  }
+  if(e.target.closest('#burnSave')) saveBurnEntry();
+}
+function onBurnSheetInput(e){
+  if(!e.target || e.target.id !== 'burnValue') return;
+  const bs = ui.burnSheet; if(!bs) return;
+  bs.value = e.target.value;
+  paintBurnSheet();
+}
+function onBurnSheetKey(e){
+  if(e.key === 'Enter' && e.target && e.target.id === 'burnValue'){ e.preventDefault(); saveBurnEntry(); }
+}
+function saveBurnEntry(){
+  const bs = ui.burnSheet; if(!bs) return;
+  const ex = BURN_BY_ID[bs.exId]; if(!ex) return;
+  const inp = $('#burnValue');
+  const rawV = inp ? inp.value : bs.value;
+  const v0 = parseFloat(rawV);
+  if(!isFinite(v0) || v0 <= 0){
+    toast(bs.mode === 'min' ? '시간(분)을 입력해 주세요' : '횟수를 입력해 주세요');
+    if(inp) inp.focus();
+    return;
+  }
+  let v = bs.mode === 'rep' ? Math.min(9999, Math.max(1, Math.round(v0))) : Math.min(1440, Math.round(v0 * 10) / 10);
+  const wt = burnWeight();
+  const kcalRaw = burnCalc(ex, bs.mode, v, wt.kg);
+  const d = ui.date;
+  if(!state.workouts || typeof state.workouts !== 'object') state.workouts = {};
+  const list = Array.isArray(state.workouts[d]) ? state.workouts[d] : [];
+  const rec = {
+    id: bs.editId || genId(),
+    exId: ex.id,
+    name: ex.ko,
+    mode: bs.mode,
+    value: v,
+    kcal: Math.round(kcalRaw),
+    met: ex.met,
+    basis: ex.mode === 'time' ? ('met:' + ex.met) : (ex.lab ? ('lab:' + ex.lab + 'x' + (ex.lf || 1)) : ('met:' + ex.met + 'x' + ex.sec))
+  };
+  if(bs.editId){
+    const i = list.findIndex(function(x){ return x.id === bs.editId; });
+    if(i >= 0) list[i] = rec; else list.push(rec);
+  } else {
+    list.push(rec);
+  }
+  state.workouts[d] = list;
+  saveState();
+  const wasEdit = !!bs.editId;
+  ui.burnSheet = null;
+  closeSheet();
+  render();
+  toast(ex.ko + ' ' + v + burnUnits(bs.mode) + ' · ' + fmt(kcalRaw) + ' kcal ' + (wasEdit ? '수정했어요' : '기록했어요'));
+}
+function editWorkout(id){
+  const w = (state.workouts[ui.date] || []).find(function(x){ return x.id === id; });
+  if(!w) return;
+  if(BURN_BY_ID[w.exId]) openBurnSheet(w.exId, id);
+  else toast('이 운동은 지금 목록에 없어 수정할 수 없어요');
+}
+async function deleteWorkout(date, id){
+  const list = state.workouts[date] || [];
+  const w = list.find(function(x){ return x.id === id; });
+  if(!w) return;
+  const ok = await confirmDialog({
+    title: '이 운동 기록을 삭제할까요?',
+    msg: dateKo(date) + ' ' + w.name + ' ' + (Math.round(num(w.value) * 10) / 10) + burnUnits(w.mode) + ' 기록을 지워요. 되돌릴 수 없어요.',
+    ok: '삭제', danger: true
+  });
+  if(!ok) return;
+  state.workouts[date] = list.filter(function(x){ return x.id !== id; });
+  if(!state.workouts[date].length) delete state.workouts[date];
+  saveState(); render(); toast('운동 기록을 삭제했어요');
+}
+
+/* ============================================================
    render & view events
    ============================================================ */
 function render(){
   $$('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === ui.tab));
   const v = $('#view');
   if(ui.tab === 'today') v.innerHTML = viewToday();
-  else if(ui.tab === 'weekly') v.innerHTML = viewWeekly();
+  else if(ui.tab === 'burn') v.innerHTML = viewBurn();
+  else if(ui.tab === 'weekly'){
+    v.innerHTML = viewWeekly();
+    $$('.wrow[data-wdate]').forEach(el => bindWeekDayLongPress(el, el.dataset.wdate));
+  }
   else if(ui.tab === 'health') v.innerHTML = viewHealth();
   else v.innerHTML = viewCalendar();
   updateInstallBanner();
@@ -2102,6 +2850,15 @@ function onViewClick(e){
   else if(act === 'chart-week'){ if(ui.chart !== 'week'){ ui.chart = 'week'; render(); } }
   else if(act === 'chart-month'){ if(ui.chart !== 'month'){ ui.chart = 'month'; render(); } }
   else if(act === 'cal-day'){ openDaySheet(el.dataset.date); }
+  else if(act === 'burn-add'){ openBurnSheet(el.dataset.ex); }
+  else if(act === 'burn-edit'){ editWorkout(el.dataset.id); }
+  else if(act === 'burn-del'){ deleteWorkout(ui.date, el.dataset.id); }
+  else if(act === 'burn-cat'){ const c = el.dataset.cat; if((ui.burnCat || 'all') !== c){ ui.burnCat = c; renderBurnCat(); } }
+  else if(act === 'burn-sub'){ ui.burnSubTab = el.dataset.sub; if(!ui.burnStatDate) ui.burnStatDate = ui.date; render(); }
+  else if(act === 'burn-period'){ ui.burnPeriod = el.dataset.period; render(); }
+  else if(act === 'burn-st-prev'){ ui.burnStatDate = burnShiftAnchor(ui.burnPeriod || 'day', ui.burnStatDate || ui.date, -1); render(); }
+  else if(act === 'burn-st-next'){ ui.burnStatDate = burnShiftAnchor(ui.burnPeriod || 'day', ui.burnStatDate || ui.date, 1); render(); }
+  else if(act === 'burn-st-now'){ ui.burnStatDate = todayStr(); render(); }
 }
 function cloneItem(it){ return { name: it.name, kcal: num(it.kcal), carb: num(it.carb), protein: num(it.protein), fat: num(it.fat), qty: +it.qty || 1 }; }
 function saveWeight(){
@@ -2184,6 +2941,7 @@ function closeSheet(){
   backdropEl.classList.remove('show'); sheetEl.classList.remove('show');
   document.body.style.overflow = '';
   ui.memo = null;
+  ui.burnSheet = null;
   sheetTimer = setTimeout(() => { sheetEl.classList.add('hidden'); backdropEl.classList.add('hidden'); sheetEl.innerHTML = ''; }, 330);
 }
 
@@ -2415,6 +3173,62 @@ function openDaySheet(date){
   });
   const wrow = $('#dsWeightRow');
   if(wrow) bindWeightLongPress(wrow, date);
+}
+
+/* ---------- 주간 표 행 길게 누르기 → 섭취·소모 요약 팝업 ---------- */
+function bindWeekDayLongPress(el, date){
+  let timer = 0, sx = 0, sy = 0;
+  const stop = () => { clearTimeout(timer); timer = 0; el.classList.remove('holding'); };
+  el.addEventListener('contextmenu', e => e.preventDefault());
+  el.addEventListener('pointerdown', e => {
+    if(e.pointerType === 'mouse' && e.button !== 0) return;
+    if(e.isPrimary === false) return;
+    sx = e.clientX; sy = e.clientY;
+    el.classList.add('holding');
+    timer = setTimeout(() => {
+      timer = 0; el.classList.remove('holding');
+      openWeekDaySheet(date);
+    }, 500);
+  });
+  el.addEventListener('pointermove', e => {
+    if(timer && (Math.abs(e.clientX - sx) > 10 || Math.abs(e.clientY - sy) > 10)) stop();
+  });
+  el.addEventListener('pointerup', stop);
+  el.addEventListener('pointercancel', stop);
+  el.addEventListener('pointerleave', stop);
+}
+function openWeekDaySheet(date){
+  const t = dayTotals(date);
+  const kg = burnWeight().kg;
+  const burned = Math.round(burnDayTotal(date, kg));
+  const net = t.kcal - burned;
+  const meals = sortEntries(state.meals[date]);
+  const wlist = burnDayList(date);
+  const mealHtml = meals.length
+    ? meals.map(e => e.items.map(it => '<div class="wk-pop-li"><span>' + esc(it.name) + '</span><b>' + fmt(Math.round((it.kcal || 0) * (it.qty || 1))) + ' kcal</b></div>').join('')).join('')
+    : '<div class="wk-pop-empty">섭취 기록이 없어요</div>';
+  const burnHtml = wlist.length
+    ? wlist.map(w => {
+        const k = Math.round(burnWkKcal(w, kg));
+        const how = w.mode === 'min' ? w.value + '분' : w.value + '회';
+        return '<div class="wk-pop-li b"><span>' + esc(w.name) + ' (' + how + ')</span><b>-' + fmt(k) + ' kcal</b></div>';
+      }).join('')
+    : '<div class="wk-pop-empty">운동 기록이 없어요</div>';
+  showSheet('<div class="sheet-hd"><h3>' + dateKo(date) + ' 요약</h3><button class="icon-x" data-sheet-close aria-label="닫기">' + IC.x + '</button></div>' +
+    '<div class="sheet-body">' +
+      '<div class="wk-pop-sum">' +
+        '<div class="wk-pop-box"><span>섭취</span><b>' + fmt(t.kcal) + '</b></div>' +
+        '<div class="wk-pop-box b"><span>운동 소모</span><b>' + (burned > 0 ? '-' : '') + fmt(burned) + '</b></div>' +
+        '<div class="wk-pop-box"><span>순 섭취</span><b>' + fmt(net) + '</b></div>' +
+      '</div>' +
+      '<div class="wk-pop-sec">섭취 내역</div>' + mealHtml +
+      '<div class="wk-pop-sec">운동 소모 내역</div>' + burnHtml +
+    '</div>' +
+    '<div class="sheet-foot"><button class="btn btn-cancel" data-sheet-close type="button">닫기</button><button class="btn btn-save" id="wkOpenToday" type="button">오늘 탭에서 열기</button></div>');
+  $('#wkOpenToday').addEventListener('click', () => {
+    ui.tab = 'today'; ui.date = date;
+    closeSheet(); render(); window.scrollTo(0, 0);
+  });
 }
 
 /* ---------- 몸무게 줄 길게 누르기 → 수정·삭제 팝업 ---------- */
@@ -2995,10 +3809,14 @@ function init(){
   $('#view').addEventListener('click', onViewClick);
   $('#view').addEventListener('click', onCalcGender);
   $('#view').addEventListener('input', onCalcInput);
+  $('#view').addEventListener('input', onBurnInput);
 
   $('#btnSettings').addEventListener('click', openSettings);
   backdropEl.addEventListener('click', closeSheet);
   sheetEl.addEventListener('click', e => { if(e.target.closest('[data-sheet-close]')) closeSheet(); });
+  sheetEl.addEventListener('click', onBurnSheetClick);
+  sheetEl.addEventListener('input', onBurnSheetInput);
+  sheetEl.addEventListener('keydown', onBurnSheetKey);
 
   $('#installGo').addEventListener('click', promptInstall);
   $('#installDismiss').addEventListener('click', () => {
