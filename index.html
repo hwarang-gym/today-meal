@@ -841,6 +841,17 @@ body.theme-burn-body{background:linear-gradient(180deg,#fbeaf1 0%,#fdf7fa 230px)
 .gd-steps li{display:flex;align-items:flex-start;gap:9px}
 .gd-num{flex:none;width:23px;height:23px;border-radius:50%;background:#b8326a;color:#fff;font-size:12.5px;font-weight:800;display:grid;place-items:center;margin-top:1px;font-variant-numeric:tabular-nums}
 .gd-tx{font-size:14.5px;font-weight:600;color:var(--ink);line-height:1.55;letter-spacing:-.015em;word-break:keep-all}
+/* 길게 누르기·더블탭 시 글자 선택(복사·모두 선택·웹 검색) 막기 — 입력칸만 선택 허용 */
+body, .app, button, label, div, span, p, h1, h2, h3, h4, li, td, th, em, b, strong, small {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+input, textarea, [contenteditable="true"] {
+  -webkit-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
+}
 </style>
 </head>
 <body>
@@ -2041,7 +2052,7 @@ function viewWeekly(){
   const allDays = []; for(let i = 0; i < n; i++) allDays.push(addDays(start, i));
   const showAll = n <= 31;
   const g = state.settings;
-  let totalK = 0, totalC = 0, totalP = 0, totalF = 0, totalB = 0, recDays = 0;
+  let totalK = 0, totalNet = 0, totalC = 0, totalP = 0, totalF = 0, totalB = 0, recDays = 0;
   const wKg = burnWeight().kg;
   const rows = [];
   allDays.forEach(d => {
@@ -2050,13 +2061,15 @@ function viewWeekly(){
     const bw = Math.round(burnDayTotal(d, wKg));
     const hasMeal = list.length > 0;
     const has = hasMeal || bw > 0;
-    if(hasMeal){ recDays++; totalK += dt.kcal; totalC += dt.carb; totalP += dt.protein; totalF += dt.fat; }
+    const net = dt.kcal - bw;
+    if(hasMeal){ recDays++; totalK += dt.kcal; totalNet += net; totalC += dt.carb; totalP += dt.protein; totalF += dt.fat; }
     if(bw > 0) totalB += bw;
     const names = [];
     list.forEach(e => e.items.forEach(it => { if(names.indexOf(it.name) < 0) names.push(it.name); }));
-    if(showAll || has) rows.push({ d, dt, bw, hasMeal, has, names });
+    if(showAll || has) rows.push({ d, dt, bw, net, hasMeal, has, names });
   });
   const avgK = recDays ? Math.round(totalK / recDays) : 0;
+  const avgNet = recDays ? Math.round(totalNet / recDays) : 0;
   const avgC = recDays ? Math.round(totalC / recDays) : 0;
   const avgP = recDays ? Math.round(totalP / recDays) : 0;
   const avgF = recDays ? Math.round(totalF / recDays) : 0;
@@ -2067,7 +2080,7 @@ function viewWeekly(){
     const dw = dow(r.d);
     const cls = 'wrow' + (r.d === today ? ' is-today' : '') + (r.has ? '' : ' none');
     const menuTxt = r.hasMeal ? esc(r.names.join(' · ')) : (r.bw > 0 ? '운동만 기록' : '기록 없음');
-    const inTxt = r.hasMeal ? fmt(r.dt.kcal) : '—';
+    const inTxt = r.hasMeal ? fmt(r.net) : '—';
     const outTxt = r.bw > 0 ? '-' + fmt(r.bw) : '—';
     return '<div class="' + cls + '" data-wdate="' + r.d + '"' + (r.hasMeal ? ' title="' + esc(r.names.join(', ')) + '"' : '') + '>' +
       '<div class="wd"><b class="d' + dw + '">' + WEEK[dw] + '</b><span>' + mmdd(r.d) + '</span></div>' +
@@ -2139,7 +2152,7 @@ function viewWeekly(){
       '<div class="wtable">' +
         '<div class="wrow hd"><span>' + (weekMode ? '요일' : '날짜') + '</span><span>먹은 메뉴</span><span>섭취</span><span>소모</span></div>' +
         tableRows +
-        '<div class="wrow wfoot"><div class="wd"><b>합계</b></div><div class="wm">일평균 ' + fmt(avgK) + ' kcal <span>· ' + recDays + '일</span></div><div class="wk">' + fmt(totalK) + '</div><div class="wk burn">' + (totalB > 0 ? '-' + fmt(totalB) : '—') + '</div></div>' +
+        '<div class="wrow wfoot"><div class="wd"><b>합계</b></div><div class="wm">일평균 ' + fmt(avgNet) + ' kcal <span>· ' + recDays + '일</span></div><div class="wk">' + fmt(totalNet) + '</div><div class="wk burn">' + (totalB > 0 ? '-' + fmt(totalB) : '—') + '</div></div>' +
       '</div>' +
     '</section>' +
     '<section class="card chart-card">' +
@@ -2232,6 +2245,7 @@ function viewCalendar(){
   const startDow = new Date(y, m, 1).getDay();
   const dim = new Date(y, m + 1, 0).getDate();
   let recDays = 0, sumK = 0, weightDays = 0, baseChanged = false;
+  const calKg = burnWeight().kg;
   if(!state.dayBase || typeof state.dayBase !== 'object') state.dayBase = {};
   // 날짜별 기준 칼로리: 오늘은 지금 계산값을 따르고, 지난 날은 그날 잠긴 값을 쓴다
   const baseOf = function(ds){
@@ -2245,14 +2259,17 @@ function viewCalendar(){
     const ds = y + '-' + pad(m + 1) + '-' + pad(day);
     const hasMeals = (state.meals[ds] || []).length > 0;
     const dt = hasMeals ? dayTotals(ds) : null;
+    // 오늘 탭과 같은 순칼로리(먹은 − 운동 소모)로 표시·판정
+    const burned = hasMeals ? Math.round(burnDayTotal(ds, calKg)) : 0;
+    const net = hasMeals ? dt.kcal - burned : 0;
     const w = state.weights[ds];
-    if(hasMeals){ recDays++; sumK += dt.kcal; }
+    if(hasMeals){ recDays++; sumK += net; }
     if(typeof w === 'number') weightDays++;
     const isToday = ds === today;
-    const over = hasMeals && baseOf(ds) > 0 && dt.kcal > baseOf(ds);
+    const over = hasMeals && baseOf(ds) > 0 && net > baseOf(ds);
     cells.push('<button class="ccal' + (hasMeals ? ' has' : '') + (isToday ? ' today' : '') + '" data-act="cal-day" data-date="' + ds + '" aria-label="' + day + '일 기록 보기">' +
       '<span class="cd">' + day + '</span>' +
-      (hasMeals ? '<span class="ck' + (over ? ' over' : '') + '">' + fmt(dt.kcal) + '</span>' : '') +
+      (hasMeals ? '<span class="ck' + (over ? ' over' : '') + '">' + fmt(net) + '</span>' : '') +
       (typeof w === 'number' ? '<span class="cw">' + w.toFixed(1) + '</span>' : '') +
       (typeof w === 'number' && cmCal ? (function(){ const bi = bmiInfo(cmCal, w); return '<span class="cb ' + bi.cat.key + '">' + bi.bmi.toFixed(1) + '</span>'; })() : '') + '</button>');
   }
@@ -3408,9 +3425,12 @@ function openDaySheet(date){
   const list = sortEntries(state.meals[date]);
   const t = dayTotals(date), g = state.settings, w = state.weights[date], isToday = date === todayStr();
   const gk = goalKcalOf(date);
-  const over = t.kcal - gk;
-  const pct = gk > 0 ? Math.min(100, t.kcal / gk * 100) : 0;
-  const rawPct = gk > 0 ? Math.round(t.kcal / gk * 100) : 0;
+  // 달력 칸과 같은 순칼로리(먹은 − 운동 소모) 기준
+  const burned = Math.round(burnDayTotal(date, burnWeight().kg));
+  const net = t.kcal - burned;
+  const over = net - gk;
+  const pct = gk > 0 ? Math.max(0, Math.min(100, net / gk * 100)) : 0;
+  const rawPct = gk > 0 ? Math.round(net / gk * 100) : 0;
   const remTxt = !list.length ? '기록 없음' : (over > 0 ? fmt(over) + ' kcal 초과' : fmt(-over) + ' kcal 남음');
   let wBlock = '';
   if(typeof w === 'number'){
@@ -3427,10 +3447,10 @@ function openDaySheet(date){
   showSheet('<div class="sheet-grip"></div>' +
     '<div class="sheet-head"><div><h2>' + dateKo(date) + (isToday ? ' <span class="tag-opt" style="vertical-align:3px">오늘</span>' : '') + '</h2><div class="sub">하루 식단 요약</div></div><button class="xbtn" data-sheet-close aria-label="닫기">' + IC.x + '</button></div>' +
     '<div class="sheet-body">' +
-      '<div class="ds-sum"><div class="ds-top"><div><div class="eyebrow">먹은 칼로리</div><div class="dsk"><b>' + fmt(t.kcal) + '</b><span>kcal</span></div></div>' +
+      '<div class="ds-sum"><div class="ds-top"><div><div class="eyebrow">' + (burned > 0 ? '총 섭취' : '먹은 칼로리') + '</div><div class="dsk"><b>' + fmt(net) + '</b><span>kcal</span></div></div>' +
         '<span class="rem' + (over > 0 && list.length ? ' over' : '') + '">' + remTxt + '</span></div>' +
         '<div class="bar' + (over > 0 && list.length ? ' over' : '') + '" style="margin-top:10px"><i style="width:' + pct.toFixed(1) + '%"></i></div>' +
-        '<div class="ds-goal">목표 ' + fmt(gk) + ' kcal · ' + rawPct + '%' + (over > 0 && list.length ? ' · ' + fmt(over) + ' kcal 초과' : '') + '</div>' +
+        '<div class="ds-goal">목표 ' + fmt(gk) + ' kcal · ' + rawPct + '%' + (burned > 0 ? ' · 먹은 ' + fmt(t.kcal) + ' · 운동 -' + fmt(burned) : '') + (over > 0 && list.length ? ' · ' + fmt(over) + ' kcal 초과' : '') + '</div>' +
         '<div class="ds-mac"><span><i class="dot c"></i>탄 ' + t.carb + 'g</span><span><i class="dot p"></i>단 ' + t.protein + 'g</span><span><i class="dot f"></i>지 ' + t.fat + 'g</span></div></div>' +
       wBlock + mealsHtml +
     '</div>' +
