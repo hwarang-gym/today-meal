@@ -548,8 +548,21 @@ svg{display:block}
 .ds-sum .ds-goal{font-size:14px;color:var(--muted);font-weight:600;margin-top:6px;font-variant-numeric:tabular-nums}
 .ds-mac{font-size:12px;color:var(--ink2);font-weight:700;margin-top:8px;display:flex;gap:9px;flex-wrap:wrap;font-variant-numeric:tabular-nums}
 .ds-mac span{display:inline-flex;align-items:center;gap:4px}
-.ds-w{display:flex;align-items:center;justify-content:space-between;background:var(--fill);border-radius:13px;padding:10px 13px;margin-bottom:10px;font-size:12.5px;font-weight:700;color:var(--muted)}
-.ds-w b{font-size:15px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums}
+.ds-w{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--fill);border-radius:13px;padding:12px 14px;margin-bottom:10px;font-size:19px;font-weight:700;color:var(--muted);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation;cursor:pointer;transition:background .15s,transform .08s}
+.ds-w b{font-size:22.5px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums}
+.ds-w.holding{background:#e3eae5;transform:scale(.985)}
+/* ---------- 몸무게 수정·삭제 팝업 ---------- */
+.wedit{padding:4px 0}
+.wedit-fld{display:flex;flex-direction:column;gap:6px}
+.wedit-fld>span{font-size:14px;font-weight:700;color:var(--muted)}
+.wedit-in{display:flex;align-items:center;gap:8px;height:56px;background:var(--fill);border:1.5px solid var(--line);border-radius:15px;padding:0 15px;transition:border-color .15s,background .15s}
+.wedit-in:focus-within{border-color:var(--green);background:#fff}
+.wedit-in input{flex:1;min-width:0;height:100%;border:0;background:transparent;outline:none;padding:0;font-size:22px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.wedit-u{flex:none;font-size:15px;font-weight:800;color:var(--muted)}
+.wedit-hint{margin:8px 2px 0;font-size:14px;font-weight:600;color:var(--muted);line-height:1.4}
+.btn-wedit-del{flex:none;padding:0 14px;background:var(--over-soft);color:#b43232;font-size:15px}
+.btn-wedit-del svg{width:15px;height:15px;flex:none}
+.btn-wedit-del:active{background:#f8dada}
 .ds-list .meal{margin-bottom:8px;box-shadow:none}
 .ds-empty{text-align:center;font-size:13px;color:var(--muted);font-weight:600;padding:22px 0 14px}
 
@@ -2381,7 +2394,7 @@ function openDaySheet(date){
       if(Math.abs(diff) < 0.05) dTxt = '변화 없음';
       else dTxt = (diff < 0 ? '▼ ' : '▲ ') + Math.abs(diff).toFixed(1) + ' kg';
     }
-    wBlock = '<div class="ds-w"><span>몸무게</span><span><b>' + w.toFixed(1) + ' kg</b>' + (dTxt ? ' <span style="margin-left:6px;font-weight:800">' + dTxt + '</span>' : '') + '</span></div>';
+    wBlock = '<div class="ds-w" id="dsWeightRow"><span>몸무게</span><span><b>' + w.toFixed(1) + ' kg</b>' + (dTxt ? ' <span style="margin-left:6px;font-weight:800">' + dTxt + '</span>' : '') + '</span></div>';
   }
   const mealsHtml = list.length ? '<div class="ds-list">' + list.map(e => entryHtml(e, true)).join('') + '</div>' : '<div class="ds-empty">이 날은 기록한 식사가 없어요</div>';
   showSheet('<div class="sheet-grip"></div>' +
@@ -2400,6 +2413,82 @@ function openDaySheet(date){
     ui.tab = 'today'; ui.date = d;
     closeSheet(); render(); window.scrollTo(0, 0);
   });
+  const wrow = $('#dsWeightRow');
+  if(wrow) bindWeightLongPress(wrow, date);
+}
+
+/* ---------- 몸무게 줄 길게 누르기 → 수정·삭제 팝업 ---------- */
+function bindWeightLongPress(el, date){
+  let timer = 0, sx = 0, sy = 0, fired = false;
+  const stop = () => { clearTimeout(timer); timer = 0; el.classList.remove('holding'); };
+  el.addEventListener('contextmenu', e => e.preventDefault());
+  el.addEventListener('pointerdown', e => {
+    if(e.pointerType === 'mouse' && e.button !== 0) return;
+    if(e.isPrimary === false) return;
+    fired = false; sx = e.clientX; sy = e.clientY;
+    clearTimeout(timer);
+    el.classList.add('holding');
+    timer = setTimeout(() => {
+      timer = 0; fired = true;
+      el.classList.remove('holding');
+      if(el.isConnected) openWeightEditSheet(date);
+    }, 500);
+  });
+  el.addEventListener('pointermove', e => {
+    if(!timer) return;
+    if(Math.hypot(e.clientX - sx, e.clientY - sy) > 10) stop();
+  });
+  el.addEventListener('pointerup', stop);
+  el.addEventListener('pointercancel', stop);
+  el.addEventListener('pointerleave', stop);
+  el.addEventListener('click', e => { if(fired){ e.preventDefault(); e.stopPropagation(); fired = false; } }, true);
+}
+function openWeightEditSheet(date){
+  const w = state.weights[date];
+  if(typeof w !== 'number') return;
+  showSheet('<div class="sheet-grip"></div>' +
+    '<div class="sheet-head"><div><h2>' + dateKo(date) + ' 몸무게</h2></div><button class="xbtn" id="weightEditClose" type="button" aria-label="닫기">' + IC.x + '</button></div>' +
+    '<div class="sheet-body">' +
+      '<div class="wedit">' +
+        '<label class="wedit-fld" for="weightEditInput"><span>몸무게</span>' +
+          '<div class="wedit-in"><input id="weightEditInput" type="number" inputmode="decimal" step="0.1" min="20" max="300" value="' + w.toFixed(1) + '" aria-label="몸무게"><span class="wedit-u">kg</span></div>' +
+        '</label>' +
+        '<p class="wedit-hint">20~300 사이 숫자로 입력해 주세요</p>' +
+      '</div>' +
+    '</div>' +
+    '<div class="sheet-foot">' +
+      '<button class="btn btn-wedit-del" id="weightEditDel" type="button">' + IC.trash + '삭제</button>' +
+      '<button class="btn btn-cancel" id="weightEditCancel" type="button">취소</button>' +
+      '<button class="btn btn-save" id="weightEditSave" type="button">저장</button>' +
+    '</div>');
+  const back = () => openDaySheet(date);
+  $('#weightEditClose').addEventListener('click', back);
+  $('#weightEditCancel').addEventListener('click', back);
+  $('#weightEditSave').addEventListener('click', () => saveWeightEdit(date));
+  $('#weightEditDel').addEventListener('click', () => deleteWeightEdit(date));
+  const inp = $('#weightEditInput');
+  inp.addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); saveWeightEdit(date); } });
+  setTimeout(() => { if(inp.isConnected) inp.focus(); }, 60);
+}
+function saveWeightEdit(date){
+  const inp = $('#weightEditInput'); if(!inp) return;
+  const raw = inp.value.trim();
+  if(raw === ''){ toast('몸무게를 입력해 주세요'); inp.focus(); return; }
+  const v = parseFloat(raw);
+  if(!isFinite(v) || v < 20 || v > 300){ toast('몸무게를 20~300 사이 숫자로 입력해 주세요'); inp.focus(); return; }
+  const val = Math.round(v * 10) / 10;
+  state.weights[date] = val; saveState(); render();
+  toast('몸무게를 수정했어요 · ' + val.toFixed(1) + ' kg');
+  openDaySheet(date);
+}
+async function deleteWeightEdit(date){
+  const w = state.weights[date];
+  if(typeof w !== 'number') return;
+  const ok = await confirmDialog({ title: '몸무게 기록을 삭제할까요?', msg: dateKo(date) + ' 몸무게 ' + w.toFixed(1) + ' kg 기록을 지워요. 되돌릴 수 없어요.', ok: '삭제', danger: true });
+  if(!ok) return;
+  delete state.weights[date];
+  saveState(); render(); toast('몸무게 기록을 지웠어요');
+  openDaySheet(date);
 }
 
 /* ============================================================
